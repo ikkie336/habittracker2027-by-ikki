@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ikky's 2027 Pixel Habit Tracker</title>
+  <!-- Tailwind CSS for responsive layout & spacing -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pixel Art & Cute Retro Fonts (supports Latin + Japanese fallback cleanly) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-outer: #DCE6D5;
+      --bg-card: #F3F6EE;
+      --bg-panel: #E6EDE0;
+      --sage-mid: #8DA582;
+      --sage-dark: #4A6341;
+      --forest-ink: #273821;
+      --cream-highlight: #FCFDF9;
+      --shadow-pixel: #364B2E;
+      --plum-mark: #4A1525;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    input, select {
+      user-select: text;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-outer);
+      background-image:
+        radial-gradient(#B9C9B0 1.5px, transparent 1.5px),
+        radial-gradient(#C7D5BF 1.5px, var(--bg-outer) 1.5px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: var(--forest-ink);
+      font-family: 'Silkscreen', 'DotGothic16', monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .font-pixel-title {
+      font-family: 'Press Start 2P', 'DotGothic16', monospace;
+    }
+
+    .font-pixel-ui {
+      font-family: 'Silkscreen', 'DotGothic16', monospace;
+    }
+
+    .font-pixel-note {
+      font-family: 'VT323', 'DotGothic16', monospace;
+    }
+
+    /* Crisp 8-bit Pixel Box & Shadow */
+    .pixel-card {
+      background: var(--bg-card);
+      border: 4px solid var(--forest-ink);
+      box-shadow:
+        6px 6px 0px var(--shadow-pixel),
+        inset 3px 3px 0px var(--cream-highlight);
+    }
+
+    .pixel-subpanel {
+      background: var(--bg-panel);
+      border: 3px solid var(--forest-ink);
+      box-shadow: 3px 3px 0px rgba(39, 56, 33, 0.25);
+    }
+
+    .pixel-btn {
+      background: var(--cream-highlight);
+      border: 3px solid var(--forest-ink);
+      box-shadow: 3px 3px 0px var(--forest-ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+      cursor: pointer;
+    }
+
+    .pixel-btn:hover {
+      background: #EDF3E6;
+    }
+
+    .pixel-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--forest-ink);
+    }
+
+    .pixel-btn-active {
+      background: #C9D9BE !important;
+      transform: translate(1px, 1px);
+      box-shadow: 2px 2px 0px var(--forest-ink);
+    }
+
+    .pixel-select {
+      background: var(--cream-highlight);
+      border: 3px solid var(--forest-ink);
+      box-shadow: 3px 3px 0px var(--forest-ink);
+      font-family: 'Silkscreen', 'DotGothic16', monospace;
+      color: var(--forest-ink);
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Pixel art SVG crisp edges */
+    svg.pixel-art {
+      shape-rendering: crispEdges;
+      image-rendering: pixelated;
+    }
+
+    /* Idle cozy bounce animation for center icon */
+    @keyframes pixelIdleBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+
+    @keyframes pixelPopBurst {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.24) rotate(-4deg); }
+      75% { transform: scale(0.95) rotate(3deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes sparkleFloat {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.6); }
+      100% { opacity: 0; transform: translate(var(--tx, 0px), var(--ty, -24px)) scale(1.2); }
+    }
+
+    @keyframes mascotWiggle {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      25% { transform: translateY(-4px) rotate(-3deg); }
+      75% { transform: translateY(-2px) rotate(3deg); }
+    }
+
+    .animate-pixel-idle {
+      animation: pixelIdleBounce 2.2s steps(2, end) infinite;
+    }
+
+    .animate-pixel-pop {
+      animation: pixelPopBurst 0.35s steps(3, end);
+    }
+
+    .animate-mascot {
+      animation: mascotWiggle 1.6s steps(2, end) infinite;
+    }
+
+    .sparkle-particle {
+      position: absolute;
+      pointer-events: none;
+      animation: sparkleFloat 0.65s steps(4, end) forwards;
+      z-index: 30;
+    }
+
+    /* Day node in the circular ring */
+    .day-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border: 2.5px solid var(--forest-ink);
+      box-shadow: 2px 2px 0px rgba(39, 56, 33, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Silkscreen', 'DotGothic16', monospace;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s steps(2), box-shadow 0.1s steps(2), background-color 0.15s ease;
+    }
+
+    .day-node:hover {
+      transform: translate(-50%, -50%) scale(1.18);
+      z-index: 20;
+    }
+
+    .day-node.selected-day {
+      outline: 3px dashed #273821;
+      outline-offset: 2px;
+      z-index: 15;
+    }
+
+    /* Swatch button at bottom */
+    .swatch-btn {
+      border: 3px solid var(--forest-ink);
+      box-shadow: 3px 3px 0px var(--forest-ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+    }
+
+    .swatch-btn.active-brush {
+      transform: translate(-1px, -2px);
+      box-shadow: 4px 5px 0px var(--forest-ink);
+      outline: 3px solid var(--sage-dark);
+      outline-offset: 2px;
+    }
+
+    /* Modal Backdrop */
+    .pixel-modal-backdrop {
+      background: rgba(39, 56, 33, 0.58);
+      backdrop-filter: blur(2px);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-panel);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--sage-mid);
+      border: 2px solid var(--forest-ink);
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-4">
+
+  <!-- Main Widget Container (Notion Embed & Desktop Friendly) -->
+  <main class="pixel-card w-full max-w-[560px] rounded-xl p-3 sm:p-5 relative overflow-hidden">
+    
+    <!-- Top Header: Editable Title + Sound, Recap 2027, and Setelan Controls -->
+    <header class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-4 border-[#273821]">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        <!-- Tiny Vintage Sage Sprout Pixel Icon -->
+        <svg class="pixel-art w-7 h-7 shrink-0 animate-pixel-idle" viewBox="0 0 16 16" aria-hidden="true">
+          <rect x="7" y="9" width="2" height="6" fill="#4A6341"/>
+          <rect x="4" y="13" width="8" height="2" fill="#273821"/>
+          <rect x="3" y="6" width="4" height="3" fill="#6F945E"/>
+          <rect x="4" y="5" width="2" height="1" fill="#9BC087"/>
+          <rect x="9" y="4" width="4" height="3" fill="#6F945E"/>
+          <rect x="10" y="3" width="2" height="1" fill="#9BC087"/>
+          <rect x="7" y="7" width="2" height="2" fill="#4A6341"/>
+        </svg>
+        <div class="min-w-0">
+          <h1 id="mainWidgetTitle" class="font-pixel-title text-[10px] sm:text-[12px] leading-snug text-[#273821] truncate">
+            IKKY'S HABIT 2027
+          </h1>
+          <p id="subHeaderTagline" class="font-pixel-note text-base sm:text-lg leading-none text-[#4A6341]">
+            consistency &amp; cozy pixel tracker
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Buttons: Sound Toggle, Annual Recap 2027, and Settings -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- 8-Bit Sound Toggle -->
+        <button id="soundToggleBtn" type="button" class="pixel-btn rounded-lg p-1.5 text-xs font-bold flex items-center justify-center" title="8-Bit Sound On/Off" aria-label="Toggle Sound">
+          <svg id="soundOnIcon" class="pixel-art w-4 h-4" viewBox="0 0 16 16">
+            <rect x="2" y="6" width="3" height="4" fill="#273821"/>
+            <rect x="5" y="4" width="2" height="8" fill="#4A6341"/>
+            <rect x="7" y="2" width="2" height="12" fill="#273821"/>
+            <rect x="11" y="5" width="1" height="6" fill="#4A6341"/>
+            <rect x="13" y="3" width="1" height="10" fill="#4A6341"/>
+          </svg>
+          <svg id="soundOffIcon" class="pixel-art w-4 h-4 hidden" viewBox="0 0 16 16">
+            <rect x="2" y="6" width="3" height="4" fill="#8DA582"/>
+            <rect x="5" y="4" width="2" height="8" fill="#8DA582"/>
+            <rect x="7" y="2" width="2" height="12" fill="#8DA582"/>
+            <rect x="11" y="6" width="1" height="1" fill="#E15B42"/>
+            <rect x="13" y="6" width="1" height="1" fill="#E15B42"/>
+            <rect x="12" y="7" width="1" height="2" fill="#E15B42"/>
+            <rect x="11" y="9" width="1" height="1" fill="#E15B42"/>
+            <rect x="13" y="9" width="1" height="1" fill="#E15B42"/>
+          </svg>
+        </button>
+
+        <!-- Annual Recap 2027 Pop-Up Button -->
+        <button id="openRecapBtn" type="button" class="pixel-btn rounded-lg px-2 py-1.5 text-[10px] sm:text-xs font-bold flex items-center gap-1 bg-[#EBEFA5]" title="Statistik Total Setahun 2027">
+          <svg class="pixel-art w-4 h-4" viewBox="0 0 16 16">
+            <rect x="4" y="2" width="8" height="2" fill="#FECC39"/>
+            <rect x="3" y="4" width="10" height="4" fill="#FECC39"/>
+            <rect x="2" y="4" width="1" height="3" fill="#273821"/>
+            <rect x="13" y="4" width="1" height="3" fill="#273821"/>
+            <rect x="5" y="8" width="6" height="2" fill="#FEAE57"/>
+            <rect x="7" y="10" width="2" height="3" fill="#273821"/>
+            <rect x="4" y="13" width="8" height="2" fill="#273821"/>
+          </svg>
+          <span id="recapBtnLabel">2027</span>
+        </button>
+
+        <!-- Settings ("Setelan") Modal Button -->
+        <button id="openSettingsBtn" type="button" class="pixel-btn rounded-lg px-2 py-1.5 text-[10px] sm:text-xs font-bold flex items-center gap-1" title="Buka Setelan">
+          <svg class="pixel-art w-4 h-4" viewBox="0 0 16 16">
+            <rect x="6" y="1" width="4" height="2" fill="#273821"/>
+            <rect x="6" y="13" width="4" height="2" fill="#273821"/>
+            <rect x="1" y="6" width="2" height="4" fill="#273821"/>
+            <rect x="13" y="6" width="2" height="4" fill="#273821"/>
+            <rect x="3" y="3" width="2" height="2" fill="#273821"/>
+            <rect x="11" y="3" width="2" height="2" fill="#273821"/>
+            <rect x="3" y="11" width="2" height="2" fill="#273821"/>
+            <rect x="11" y="11" width="2" height="2" fill="#273821"/>
+            <rect x="4" y="4" width="8" height="8" fill="#8DA582"/>
+            <rect x="6" y="6" width="4" height="4" fill="#F3F6EE"/>
+          </svg>
+          <span id="settingsBtnLabel">SETELAN</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Top Control Bar: Habit Switcher & 2027 Month Selector -->
+    <section class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <!-- Habit Selector -->
+      <div class="flex flex-col gap-1">
+        <label id="chooseHabitLabel" for="habitSelect" class="text-[10px] font-bold tracking-wider uppercase text-[#4A6341]">
+          Pilih Habit:
+        </label>
+        <select id="habitSelect" class="pixel-select rounded-lg px-2.5 py-2 text-xs font-bold w-full">
+          <!-- Populated dynamically -->
+        </select>
+      </div>
+
+      <!-- 2027 Month Selector -->
+      <div class="flex flex-col gap-1">
+        <label id="chooseMonthLabel" for="monthSelect" class="text-[10px] font-bold tracking-wider uppercase text-[#4A6341]">
+          Bulan (Tahun 2027):
+        </label>
+        <div class="flex items-center gap-1.5">
+          <button id="prevMonthBtn" type="button" class="pixel-btn rounded-lg px-2.5 py-2 text-xs font-bold" aria-label="Previous Month">&lt;</button>
+          <select id="monthSelect" class="pixel-select rounded-lg px-2 py-2 text-xs font-bold flex-1 text-center">
+            <!-- Populated dynamically for Jan - Dec 2027 -->
+          </select>
+          <button id="nextMonthBtn" type="button" class="pixel-btn rounded-lg px-2.5 py-2 text-xs font-bold" aria-label="Next Month">&gt;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Circular Habit Tracker Arena -->
+    <section class="mt-3 flex flex-col items-center">
+      <!-- Outer Rank & Progress Status Strip -->
+      <div class="w-full flex flex-wrap items-center justify-between gap-2 pixel-subpanel rounded-lg px-3 py-1.5 mb-2">
+        <div class="flex items-center gap-2">
+          <span id="rankBadge" class="bg-[#273821] text-[#F3F6EE] px-2 py-0.5 rounded text-[10px] font-bold">
+            LV.1 SEED
+          </span>
+          <span id="monthDaysInfo" class="font-pixel-note text-lg text-[#273821]">
+            Jan 2027 • 31 Hari
+          </span>
+        </div>
+        <div class="text-right">
+          <span id="progressSummaryText" class="text-[11px] font-bold text-[#4A6341]">
+            0/31 hari (0%)
+          </span>
+        </div>
+      </div>
+
+      <!-- Concentric Circular Tracker Container -->
+      <div id="circleArena" class="relative w-full max-w-[390px] aspect-square flex items-center justify-center my-1">
+        <!-- SVG Layer for Outer Leveled Progress Ring & Decorative Pixel Track -->
+        <svg id="progressRingSvg" class="w-full h-full" viewBox="0 0 360 360" aria-label="Progress Ring">
+          <!-- Outer Decorative Border Ring -->
+          <circle cx="180" cy="180" r="168" fill="#E6EDE0" stroke="#273821" stroke-width="4" />
+          <!-- Outer Progress Track (Background) -->
+          <circle cx="180" cy="180" r="156" fill="none" stroke="#CEDAC5" stroke-width="14" />
+          <!-- Segmented / Animated Outer Progress Arc -->
+          <circle
+            id="outerProgressArc"
+            cx="180"
+            cy="180"
+            r="156"
+            fill="none"
+            stroke="#578135"
+            stroke-width="14"
+            stroke-linecap="butt"
+            stroke-dasharray="980.18"
+            stroke-dashoffset="980.18"
+            transform="rotate(-90 180 180)"
+            style="transition: stroke-dashoffset 0.35s steps(12), stroke 0.25s ease;"
+          />
+          <!-- Inner Divider Ring separating Progress Arc and Days Circle -->
+          <circle cx="180" cy="180" r="144" fill="#F3F6EE" stroke="#273821" stroke-width="3" />
+          <!-- Inner Guide Track behind Day Nodes -->
+          <circle cx="180" cy="180" r="114" fill="none" stroke="#DCE6D5" stroke-width="26" />
+          <circle cx="180" cy="180" r="96" fill="#E6EDE0" stroke="#273821" stroke-width="3" />
+        </svg>
+
+        <!-- Dynamic Day Nodes Ring (1 to 28/30/31) -->
+        <div id="daysRingLayer" class="absolute inset-0 pointer-events-none">
+          <!-- Day buttons positioned around circle -->
+        </div>
+
+        <!-- Center Hub: Animated Pixel Habit Art + Active Day Readout -->
+        <div id="centerHub" class="absolute w-[44%] h-[44%] rounded-full bg-[#FCFDF9] border-4 border-[#273821] shadow-[inset_3px_3px_0px_#E6EDE0] flex flex-col items-center justify-center p-2 text-center z-10">
+          <!-- Custom Pixel Art SVG for Active Habit -->
+          <div id="habitPixelIcon" class="w-14 h-14 sm:w-16 sm:h-16 flex items-center justify-center animate-pixel-idle">
+            <!-- Rendered by JS -->
+          </div>
+          <div id="centerHabitLabel" class="font-pixel-title text-[8px] sm:text-[9px] text-[#273821] mt-1 leading-tight line-clamp-1 px-1">
+            DRINK WATER
+          </div>
+          <div id="centerDayStatus" class="font-pixel-note text-sm sm:text-base text-[#4A6341] leading-tight mt-0.5 truncate max-w-full px-1">
+            Klik tgl untuk isi
+          </div>
+        </div>
+      </div>
+
+      <!-- Hover / Selected Day Tooltip Pill -->
+      <div id="dayInspectorBar" class="mt-1 px-3 py-1 rounded-full bg-[#E6EDE0] border-2 border-[#273821] text-[11px] font-bold text-[#273821] flex items-center gap-2 max-w-full">
+        <span id="inspectorDot" class="inline-block w-3 h-3 shrink-0 border-2 border-[#273821] bg-[#FCFDF9]"></span>
+        <span id="inspectorText" class="truncate">Pilih warna di bawah, lalu klik tanggal di lingkaran!</span>
+      </div>
+    </section>
+
+    <!-- Bottom Color Swatches & Keterangan (Legend) -->
+    <section class="mt-3 pixel-subpanel rounded-xl p-3">
+      <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
+        <span id="legendTitle" class="text-[10px] sm:text-[11px] font-bold uppercase text-[#273821]">
+          Pilihan Level &amp; Keterangan:
+        </span>
+        <span id="levelRuleHint" class="font-pixel-note text-base text-[#4A6341]">
+          Paling gelap = paling bagus
+        </span>
+      </div>
+
+      <!-- Swatch Grid -->
+      <div id="swatchesContainer" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Footer Quick Note + Ikky's Original Monogram Watermark -->
+      <div class="mt-3 pt-2.5 border-t-2 border-[#C7D5BF] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#4A6341]">
+        <div>
+          <span><span id="modeWordLabel">Mode</span>: <strong id="brushModeLabel" class="text-[#273821]">Lv.5</strong></span>
+          <span class="block font-pixel-note text-sm text-[#4A6341]" id="autoSaveLabel">Auto-save • Kalender 2027</span>
+        </div>
+
+        <!-- Original Creator Watermark Badge with Monogram SVG -->
+        <div class="flex items-center gap-2 bg-[#FCFDF9] border-2 border-[#273821] rounded-lg px-2 py-1 shadow-[2px_2px_0px_#273821]" title="Original Design & Concept by Ikky">
+          <!-- Vector Monogram Logo Recreation (Cursive N + Four-Point Sparkle Stars in #4A1525) -->
+          <svg class="w-7 h-7 shrink-0" viewBox="0 0 100 100" fill="none" aria-label="Ikky Original Monogram">
+            <!-- Elegant cursive 'N' sweep -->
+            <path
+              d="M18 76 C10 74, 11 60, 21 56 C27 53, 33 41, 39 22 L40 72 C48 44, 62 12, 74 12 C79 12, 81 17, 77 21"
+              stroke="#4A1525"
+              stroke-width="4.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <!-- Intertwined loop & stem -->
+            <path
+              d="M52 44 C56 32, 74 28, 83 38 C91 47, 84 65, 67 68 C58 70, 50 67, 48 63 M58 56 L49 88"
+              stroke="#4A1525"
+              stroke-width="4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <!-- Main four-point sparkle star inside the loop -->
+            <path
+              d="M64 31 Q64 49 48 49 Q64 49 64 67 Q64 49 80 49 Q64 49 64 31 Z"
+              fill="#FCFDF9"
+              stroke="#4A1525"
+              stroke-width="3.2"
+              stroke-linejoin="round"
+            />
+            <!-- Smaller upper-right four-point sparkle star -->
+            <path
+              d="M84 15 Q84 23 76 23 Q84 23 84 31 Q84 23 92 23 Q84 23 84 15 Z"
+              fill="#FCFDF9"
+              stroke="#4A1525"
+              stroke-width="2.8"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <div class="leading-none">
+            <span class="block text-[8px] font-bold tracking-wider text-[#4A1525]">ORIGINAL BY</span>
+            <span class="font-pixel-title text-[9px] text-[#273821]">IKKY</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: SETELAN (LANGUAGE, TITLE, HABIT & LEVEL BUILDER) -->
+  <!-- ========================================================= -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 pixel-modal-backdrop flex items-center justify-center p-2 sm:p-4">
+    <div class="pixel-card w-full max-w-[520px] max-h-[90vh] rounded-xl flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-4 py-3 bg-[#E6EDE0] border-b-4 border-[#273821]">
+        <h2 id="settingsModalTitle" class="font-pixel-title text-[11px] sm:text-xs text-[#273821]">
+          SETELAN &amp; CUSTOM
+        </h2>
+        <button id="closeSettingsModalBtn" type="button" class="pixel-btn rounded px-2.5 py-1 text-xs font-bold">
+          X
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="p-3 sm:p-4 overflow-y-auto space-y-4">
+        
+        <!-- 1. Language Switcher (ID, EN, JA, FR) -->
+        <div class="pixel-subpanel rounded-xl p-3">
+          <label id="langSectionLabel" class="block text-[10px] font-bold uppercase text-[#273821] mb-2">
+            Bahasa / Language (4 Bahasa):
+          </label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="langButtonsGrid">
+            <button type="button" data-lang="id" class="lang-btn pixel-btn rounded-lg py-1.5 px-2 text-xs font-bold">🇮🇩 Indo</button>
+            <button type="button" data-lang="en" class="lang-btn pixel-btn rounded-lg py-1.5 px-2 text-xs font-bold">🇬🇧 English</button>
+            <button type="button" data-lang="ja" class="lang-btn pixel-btn rounded-lg py-1.5 px-2 text-xs font-bold">🇯🇵 日本語</button>
+            <button type="button" data-lang="fr" class="lang-btn pixel-btn rounded-lg py-1.5 px-2 text-xs font-bold">🇫🇷 Français</button>
+          </div>
+        </div>
+
+        <!-- 2. Editable Main Title (for sharing with sister/friends) -->
+        <div class="pixel-subpanel rounded-xl p-3">
+          <label id="widgetTitleEditLabel" for="mainTitleInput" class="block text-[10px] font-bold uppercase text-[#273821] mb-1.5">
+            Judul Tracker (Bisa diganti untuk teman/adik):
+          </label>
+          <div class="flex gap-1.5">
+            <input id="mainTitleInput" type="text" maxlength="28" class="pixel-select rounded-lg px-2.5 py-1.5 text-xs flex-1" />
+            <button id="saveMainTitleBtn" type="button" class="pixel-btn rounded-lg px-3 py-1.5 text-xs font-bold bg-[#C9D9BE]">
+              OK
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Edit Currently Active Habit (Name, Mode, Level Count 2-5, Colors & Labels) -->
+        <div class="pixel-subpanel rounded-xl p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span id="editActiveHabitHeader" class="text-[10px] font-bold uppercase text-[#273821]">
+              Edit Habit Aktif:
+            </span>
+            <div class="flex items-center gap-1.5">
+              <button id="deleteCustomHabitBtn" type="button" class="hidden pixel-btn rounded px-2 py-1 text-[10px] font-bold bg-[#F58A78] text-[#273821]">
+                Hapus Habit
+              </button>
+              <button id="resetHabitDefaultBtn" type="button" class="pixel-btn rounded px-2 py-1 text-[10px] font-bold">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Habit Name -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2.5">
+            <div class="sm:col-span-2">
+              <label id="activeHabitNameLabel" for="activeHabitNameInput" class="block text-[10px] text-[#4A6341] font-bold mb-1">
+                Nama Habit:
+              </label>
+              <input id="activeHabitNameInput" type="text" maxlength="24" class="pixel-select rounded-lg px-2.5 py-1.5 text-xs w-full" />
+            </div>
+
+            <!-- Level Count Selector (2 to 5) -->
+            <div>
+              <label id="levelCountLabel" for="activeHabitLevelCount" class="block text-[10px] text-[#4A6341] font-bold mb-1">
+                Jumlah Level:
+              </label>
+              <select id="activeHabitLevelCount" class="pixel-select rounded-lg px-2 py-1.5 text-xs w-full font-bold">
+                <option value="2">2 Level</option>
+                <option value="3">3 Level</option>
+                <option value="4">4 Level</option>
+                <option value="5">5 Level</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Special Mode Toggle for Ngegame (Duration vs Game Played) -->
+          <div id="gamingModeBox" class="hidden mb-2.5 p-2 rounded-lg bg-[#FCFDF9] border-2 border-[#273821]">
+            <span id="gamingModeTitle" class="block text-[10px] font-bold text-[#273821] mb-1">
+              Mode Pelacakan Ngegame:
+            </span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="gameModeDurationBtn" class="pixel-btn rounded py-1 px-2 text-[10px] font-bold">
+                ⏱️ Lama Main
+              </button>
+              <button type="button" id="gameModeTitleBtn" class="pixel-btn rounded py-1 px-2 text-[10px] font-bold">
+                🎮 Game Dimainkan
+              </button>
+            </div>
+          </div>
+
+          <!-- Preset Swatch Helper (e.g., Sholat extra greens #8BB060 & #C6D96E) -->
+          <div id="presetSwatchesRow" class="mb-2.5 flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-bold text-[#4A6341]">Palet Preset:</span>
+            <div id="presetDotsContainer" class="flex items-center gap-1.5"></div>
+          </div>
+
+          <!-- Per-Level Color & Label Editors -->
+          <div id="levelEditorsList" class="space-y-1.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- 4. Create New Custom Habit Builder -->
+        <div class="pixel-subpanel rounded-xl p-3">
+          <h3 id="createHabitHeader" class="text-[10px] font-bold uppercase text-[#273821] mb-2">
+            + Buat Habit Baru Sesuka Kamu:
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-2">
+            <div>
+              <label id="newHabitNameLabel" for="newHabitNameInput" class="block text-[10px] font-bold text-[#4A6341] mb-1">
+                Nama Habit Baru:
+              </label>
+              <input id="newHabitNameInput" type="text" maxlength="22" placeholder="Misal: Belajar Jepang" class="pixel-select rounded-lg px-2.5 py-1.5 text-xs w-full" />
+            </div>
+            <div>
+              <label id="newHabitLevelsLabel" for="newHabitLevelsSelect" class="block text-[10px] font-bold text-[#4A6341] mb-1">
+                Jumlah Level (2-5):
+              </label>
+              <select id="newHabitLevelsSelect" class="pixel-select rounded-lg px-2 py-1.5 text-xs w-full font-bold">
+                <option value="2">2 Level</option>
+                <option value="3">3 Level</option>
+                <option value="4">4 Level</option>
+                <option value="5" selected>5 Level</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Icon Picker for New Custom Habit -->
+          <div class="mb-2.5">
+            <span id="chooseIconLabel" class="block text-[10px] font-bold text-[#4A6341] mb-1">
+              Pilih Ikon Pixel:
+            </span>
+            <div id="newHabitIconGrid" class="grid grid-cols-6 gap-1.5">
+              <!-- Populated dynamically with all 12 pixel SVG icons -->
+            </div>
+          </div>
+
+          <button id="createCustomHabitBtn" type="button" class="pixel-btn rounded-lg w-full py-2 text-xs font-bold bg-[#8BB060] text-[#273821]">
+            + Tambah Habit Sekarang
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: REKAP TOTAL SETAHUN 2027 (ANNUAL STATS POP-UP)   -->
+  <!-- ========================================================= -->
+  <div id="recapModal" class="hidden fixed inset-0 z-50 pixel-modal-backdrop flex items-center justify-center p-2 sm:p-4">
+    <div class="pixel-card w-full max-w-[500px] max-h-[90vh] rounded-xl flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-4 py-3 bg-[#EBEFA5] border-b-4 border-[#273821]">
+        <h2 id="recapModalTitle" class="font-pixel-title text-[11px] sm:text-xs text-[#273821]">
+          REKAP TOTAL 2027
+        </h2>
+        <button id="closeRecapModalBtn" type="button" class="pixel-btn rounded px-2.5 py-1 text-xs font-bold">
+          X
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-3 sm:p-4 overflow-y-auto space-y-3">
+        <!-- Animated Reaction Mascot + Random Witty Quote Box -->
+        <div class="pixel-subpanel rounded-xl p-3 flex items-center gap-3 bg-[#FCFDF9]">
+          <div id="recapMascotContainer" class="w-16 h-16 shrink-0 flex items-center justify-center animate-mascot">
+            <!-- Dynamic Cute Pixel Reaction Mascot SVG -->
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1 mb-1">
+              <span id="recapTierBadge" class="bg-[#273821] text-[#EBEFA5] px-2 py-0.5 rounded text-[10px] font-bold">
+                YEAR SCORE: 0%
+              </span>
+              <button id="rerollQuoteBtn" type="button" class="pixel-btn rounded px-2 py-0.5 text-[10px] font-bold" title="Acak Kata-kata">
+                🎲 Acak
+              </button>
+            </div>
+            <p id="recapRandomQuote" class="font-pixel-note text-lg leading-snug text-[#273821]">
+              "Pelan-pelan asal konsisten di 2027, Ikky!"
+            </p>
+          </div>
+        </div>
+
+        <!-- Summary KPI Cards -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="pixel-subpanel rounded-lg p-2">
+            <span id="statActiveDaysLabel" class="block text-[9px] font-bold text-[#4A6341] uppercase">Hari Aktif</span>
+            <strong id="statActiveDaysVal" class="font-pixel-title text-xs sm:text-sm text-[#273821] mt-1 block">0/365</strong>
+          </div>
+          <div class="pixel-subpanel rounded-lg p-2">
+            <span id="statAvgScoreLabel" class="block text-[9px] font-bold text-[#4A6341] uppercase">Skor Tahun</span>
+            <strong id="statAvgScoreVal" class="font-pixel-title text-xs sm:text-sm text-[#273821] mt-1 block">0%</strong>
+          </div>
+          <div class="pixel-subpanel rounded-lg p-2">
+            <span id="statBestMonthLabel" class="block text-[9px] font-bold text-[#4A6341] uppercase">Bulan Terbaik</span>
+            <strong id="statBestMonthVal" class="font-pixel-title text-[10px] sm:text-xs text-[#273821] mt-1 block">-</strong>
+          </div>
+        </div>
+
+        <!-- All Habits Annual Breakdown -->
+        <div class="pixel-subpanel rounded-xl p-3">
+          <h3 id="habitBreakdownTitle" class="text-[10px] font-bold uppercase text-[#273821] mb-2">
+            Ringkasan Semua Habit (Jan - Des 2027):
+          </h3>
+          <div id="recapHabitsList" class="space-y-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Ikky's 2027 Pixel Habit Tracker (Complete Edition)
+     * - 7 Pre-loaded Habits with Ikky's exact palettes & corrected level directions
+     * - Custom Habit Creator & Level Count Editor (2-5 levels)
+     * - 4 Languages (ID, EN, JA, FR) + Editable Title
+     * - 8-Bit Chiptune Web Audio Synthesizer + Pixel Sparkle Animations
+     * - 2027 Annual Recap Modal with Animated Reaction Mascot & Random Quotes
+     * - Ikky's Original Monogram Watermark
+     */
+
+    // 2027 Calendar Data (2027 is NOT a leap year; 365 days total)
+    const MONTHS_2027 = [
+      { index: 0, days: 31, names: { id: 'Januari', en: 'January', ja: '1月', fr: 'Janvier' }, short: { id: 'Jan', en: 'Jan', ja: '1月', fr: 'Janv' } },
+      { index: 1, days: 28, names: { id: 'Februari', en: 'February', ja: '2月', fr: 'Février' }, short: { id: 'Feb', en: 'Feb', ja: '2月', fr: 'Févr' } },
+      { index: 2, days: 31, names: { id: 'Maret', en: 'March', ja: '3月', fr: 'Mars' }, short: { id: 'Mar', en: 'Mar', ja: '3月', fr: 'Mars' } },
+      { index: 3, days: 30, names: { id: 'April', en: 'April', ja: '4月', fr: 'Avril' }, short: { id: 'Apr', en: 'Apr', ja: '4月', fr: 'Avr' } },
+      { index: 4, days: 31, names: { id: 'Mei', en: 'May', ja: '5月', fr: 'Mai' }, short: { id: 'Mei', en: 'May', ja: '5月', fr: 'Mai' } },
+      { index: 5, days: 30, names: { id: 'Juni', en: 'June', ja: '6月', fr: 'Juin' }, short: { id: 'Jun', en: 'Jun', ja: '6月', fr: 'Juin' } },
+      { index: 6, days: 31, names: { id: 'Juli', en: 'July', ja: '7月', fr: 'Juillet' }, short: { id: 'Jul', en: 'Jul', ja: '7月', fr: 'Juil' } },
+      { index: 7, days: 31, names: { id: 'Agustus', en: 'August', ja: '8月', fr: 'Août' }, short: { id: 'Agu', en: 'Aug', ja: '8月', fr: 'Août' } },
+      { index: 8, days: 30, names: { id: 'September', en: 'September', ja: '9月', fr: 'Septembre' }, short: { id: 'Sep', en: 'Sep', ja: '9月', fr: 'Sept' } },
+      { index: 9, days: 31, names: { id: 'Oktober', en: 'October', ja: '10月', fr: 'Octobre' }, short: { id: 'Okt', en: 'Oct', ja: '10月', fr: 'Oct' } },
+      { index: 10, days: 30, names: { id: 'November', en: 'November', ja: '11月', fr: 'Novembre' }, short: { id: 'Nov', en: 'Nov', ja: '11月', fr: 'Nov' } },
+      { index: 11, days: 31, names: { id: 'Desember', en: 'December', ja: '12月', fr: 'Décembre' }, short: { id: 'Des', en: 'Dec', ja: '12月', fr: 'Déc' } }
+    ];
+
+    const DAY_NAMES = {
+      id: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'],
+      en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      ja: ['日曜日', '月曜日', '火曜日', '水曜日', '木曜日', '金曜日', '土曜日'],
+      fr: ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi']
+    };
+
+    // UI Dictionary for 4 Languages (ID, EN, JA, FR)
+    const I18N = {
+      id: {
+        tagline: 'konsistensi & pixel habit tracker',
+        recapBtn: '2027',
+        settingsBtn: 'SETELAN',
+        chooseHabit: 'Pilih Habit:',
+        chooseMonth: 'Bulan (Tahun 2027):',
+        daysUnit: 'Hari',
+        daysShort: 'hari',
+        clickToFill: 'Klik tgl untuk isi',
+        emptyDay: 'Kosong',
+        unfilled: 'Belum diisi',
+        inspectorDefault: 'Pilih warna di bawah, lalu klik tanggal di lingkaran!',
+        legendTitle: 'Pilihan Level & Keterangan:',
+        eraserTitle: 'Hapus / Kosong',
+        eraserDesc: 'Reset warna tanggal',
+        modeWord: 'Mode',
+        eraserMode: 'Hapus (Reset)',
+        autoSave: 'Auto-save • Kalender 2027',
+        settingsTitle: 'SETELAN & CUSTOM',
+        langLabel: 'Bahasa / Language (4 Bahasa):',
+        titleEditLabel: 'Judul Tracker (Bisa diganti untuk teman/adik):',
+        editActiveHeader: 'Edit Habit Aktif:',
+        deleteHabit: 'Hapus Habit',
+        resetHabit: 'Reset',
+        habitName: 'Nama Habit:',
+        levelCount: 'Jumlah Level:',
+        gamingModeTitle: 'Mode Pelacakan Ngegame:',
+        gameDuration: '⏱️ Lama Main',
+        gamePlayed: '🎮 Game Dimainkan',
+        presetLabel: 'Palet Preset:',
+        createHabitHeader: '+ Buat Habit Baru Sesuka Kamu:',
+        newHabitName: 'Nama Habit Baru:',
+        newHabitPlaceholder: 'Misal: Belajar Jepang',
+        newHabitLevels: 'Jumlah Level (2-5):',
+        chooseIcon: 'Pilih Ikon Pixel:',
+        addHabitBtn: '+ Tambah Habit Sekarang',
+        recapTitle: 'REKAP TOTAL 2027',
+        rerollBtn: '🎲 Acak',
+        statActiveDays: 'Hari Aktif',
+        statAvgScore: 'Skor Tahun',
+        statBestMonth: 'Bulan Terbaik',
+        breakdownTitle: 'Ringkasan Semua Habit (Jan - Des 2027):',
+        ranks: ['SEED', 'SPROUT', 'GROWING', 'BLOOM', 'MASTER'],
+        quotesGood: [
+          'Gokil Ikky!! 2027 kamu produktif banget, kasih hadiah matcha atau cokelat dong! ✨',
+          'Konsistensi level dewa! Phainon & Venti pasti bangga lihat progresmu tahun ini! 🍀',
+          'Keren parah! Kamu berhasil nentuin jalanmu sendiri dan konsisten sepanjang 2027! 🏆'
+        ],
+        quotesMid: [
+          'Lumayan banget! Pelan-pelan asal jalan terus di 2027, jangan lupa minum air dingin ya~ 💧',
+          'Progres yang manis kayak permen! Yuk gas sedikit lagi biar makin bersinar! 🌟',
+          'Sudah bagus kok! Ingat istirahat, pakai cardigan kalau hujan, dan lanjut pelan-pelan! 🍃'
+        ],
+        quotesLow: [
+          'Hehe masih pemanasan ya? Yuk klik-klik tanggalnya mulai hari ini, kamu pasti bisa! 🌱',
+          'Jangan mager terus yaa~ Coba mulai dari 1 habit dulu hari ini, semangat Ikky! 💪',
+          'Kalendernya masih sepi nih, ayo isi biar makin estetik dan hijau subur! ✨'
+        ]
+      },
+      en: {
+        tagline: 'consistency & cozy pixel tracker',
+        recapBtn: '2027',
+        settingsBtn: 'SETTINGS',
+        chooseHabit: 'Select Habit:',
+        chooseMonth: 'Month (Year 2027):',
+        daysUnit: 'Days',
+        daysShort: 'days',
+        clickToFill: 'Tap a date to log',
+        emptyDay: 'Empty',
+        unfilled: 'Not logged yet',
+        inspectorDefault: 'Pick a color swatch below, then tap any day on the ring!',
+        legendTitle: 'Levels & Legend:',
+        eraserTitle: 'Eraser / Clear',
+        eraserDesc: 'Reset day color',
+        modeWord: 'Brush',
+        eraserMode: 'Eraser (Clear)',
+        autoSave: 'Auto-saved • 2027 Calendar',
+        settingsTitle: 'SETTINGS & CUSTOMIZE',
+        langLabel: 'Language (4 Languages):',
+        titleEditLabel: 'Tracker Title (Editable for friends/sister):',
+        editActiveHeader: 'Edit Current Habit:',
+        deleteHabit: 'Delete Habit',
+        resetHabit: 'Reset',
+        habitName: 'Habit Name:',
+        levelCount: 'Level Count:',
+        gamingModeTitle: 'Gaming Tracking Mode:',
+        gameDuration: '⏱️ Play Duration',
+        gamePlayed: '🎮 Game Played',
+        presetLabel: 'Preset Swatches:',
+        createHabitHeader: '+ Create Custom Habit:',
+        newHabitName: 'New Habit Name:',
+        newHabitPlaceholder: 'e.g. Study Japanese',
+        newHabitLevels: 'Number of Levels (2-5):',
+        chooseIcon: 'Choose Pixel Icon:',
+        addHabitBtn: '+ Add Habit Now',
+        recapTitle: '2027 ANNUAL RECAP',
+        rerollBtn: '🎲 Reroll',
+        statActiveDays: 'Active Days',
+        statAvgScore: 'Year Score',
+        statBestMonth: 'Best Month',
+        breakdownTitle: 'All Habits Summary (Jan - Dec 2027):',
+        ranks: ['SEED', 'SPROUT', 'GROWING', 'BLOOM', 'MASTER'],
+        quotesGood: [
+          'Amazing job Ikky!! Your 2027 consistency is legendary—treat yourself to chocolate! ✨',
+          'Top-tier discipline! You chose your own path and crushed it all year long! 🍀',
+          'So proud of you! Your 2027 pixel garden is blooming at full power! 🏆'
+        ],
+        quotesMid: [
+          'Nice steady progress! Keep sipping cold water and taking cozy steps forward~ 💧',
+          'Sweet progress! A little more consistency and you will hit Master rank in no time! 🌟',
+          'Doing great! Put on a cozy cardigan when it rains and keep going at your own pace! 🍃'
+        ],
+        quotesLow: [
+          'Just warming up, right? Tap a few dates today and start your 2027 streak! 🌱',
+          'Hey, do not leave your pixel ring lonely~ Start with just one tiny habit today! 💪',
+          'Plenty of blank tiles waiting for your aesthetic colors—you got this! ✨'
+        ]
+      },
+      ja: {
+        tagline: '2027年 コツコツ習慣トラッカー',
+        recapBtn: '2027統計',
+        settingsBtn: '設定',
+        chooseHabit: '習慣を選ぶ:',
+        chooseMonth: '月 (2027年):',
+        daysUnit: '日',
+        daysShort: '日',
+        clickToFill: '日付をタップして記録',
+        emptyDay: '未記録',
+        unfilled: 'まだ記録なし',
+        inspectorDefault: '下の色を選んでから、円の日付をタップしてね！',
+        legendTitle: 'レベルと説明:',
+        eraserTitle: '消去 / リセット',
+        eraserDesc: '日付の色を消す',
+        modeWord: '選択中',
+        eraserMode: '消しゴム',
+        autoSave: '自動保存 • 2027年カレンダー',
+        settingsTitle: '設定＆カスタム',
+        langLabel: '言語 / Language (4言語):',
+        titleEditLabel: 'タイトル変更 (友達や妹にも共有OK):',
+        editActiveHeader: '選択中の習慣を編集:',
+        deleteHabit: '習慣を削除',
+        resetHabit: 'リセット',
+        habitName: '習慣の名前:',
+        levelCount: 'レベル数:',
+        gamingModeTitle: 'ゲーム記録モード:',
+        gameDuration: '⏱️ プレイ時間',
+        gamePlayed: '🎮 遊んだゲーム',
+        presetLabel: 'プリセット色:',
+        createHabitHeader: '+ 新しいカスタム習慣を作る:',
+        newHabitName: '新しい習慣名:',
+        newHabitPlaceholder: '例: 日本語の勉強',
+        newHabitLevels: 'レベル数 (2-5):',
+        chooseIcon: 'ピクセルアイコン:',
+        addHabitBtn: '+ 習慣を追加する',
+        recapTitle: '2027年 年間まとめ',
+        rerollBtn: '🎲 ランダム',
+        statActiveDays: '記録日数',
+        statAvgScore: '年間スコア',
+        statBestMonth: 'ベスト月',
+        breakdownTitle: '全習慣の年間サマリー (1月〜12月):',
+        ranks: ['タネ', 'フタバ', 'グロウ', 'ブルーム', 'マスター'],
+        quotesGood: [
+          'すごいよIkky!! 2027年めちゃくちゃ頑張ったね！ご褒美にチョコ食べよう！✨',
+          '最高の継続力！自分の決めた道をしっかり歩めていて本当にカッコいい！🍀',
+          '完璧な一年！ピクセルの花が満開だよ、おめでとう！🏆'
+        ],
+        quotesMid: [
+          'いい調子！お水をしっかり飲んで、自分のペースでコツコツ続けよう〜💧',
+          '甘くて素敵な進歩だね！あと少しでマスターランクに届くよ！🌟',
+          '順調だよ！雨の日はカーディガンを羽織って無理せずいこうね！🍃'
+        ],
+        quotesLow: [
+          'まだ準備運動かな？今日から1つずつ日付をタップしてみよう！🌱',
+          'サボりすぎ注意だよ〜！まずは小さな習慣1つから始めてみよう！💪',
+          'これからどんどん可愛い色でいっぱいにしていこうね！✨'
+        ]
+      },
+      fr: {
+        tagline: 'suivi d’habitudes pixel 2027',
+        recapBtn: 'BILAN 27',
+        settingsBtn: 'RÉGLAGES',
+        chooseHabit: 'Choisir une habitude :',
+        chooseMonth: 'Mois (Année 2027) :',
+        daysUnit: 'Jours',
+        daysShort: 'j',
+        clickToFill: 'Clique sur un jour',
+        emptyDay: 'Vide',
+        unfilled: 'Pas encore rempli',
+        inspectorDefault: 'Choisis une couleur en bas, puis clique sur un jour du cercle !',
+        legendTitle: 'Niveaux & Légende :',
+        eraserTitle: 'Gomme / Effacer',
+        eraserDesc: 'Réinitialiser le jour',
+        modeWord: 'Pinceau',
+        eraserMode: 'Gomme (Effacer)',
+        autoSave: 'Sauvegarde auto • Calendrier 2027',
+        settingsTitle: 'RÉGLAGES & PERSONNALISATION',
+        langLabel: 'Langue (4 Langues) :',
+        titleEditLabel: 'Titre du Tracker (Modifiable pour amis/sœur) :',
+        editActiveHeader: 'Modifier l’habitude active :',
+        deleteHabit: 'Supprimer',
+        resetHabit: 'Réinitialiser',
+        habitName: 'Nom de l’habitude :',
+        levelCount: 'Nombre de niveaux :',
+        gamingModeTitle: 'Mode de suivi Jeux Vidéo :',
+        gameDuration: '⏱️ Durée de jeu',
+        gamePlayed: '🎮 Jeu joué',
+        presetLabel: 'Couleurs prédéfinies :',
+        createHabitHeader: '+ Créer une nouvelle habitude :',
+        newHabitName: 'Nom de la nouvelle habitude :',
+        newHabitPlaceholder: 'ex. Apprendre le français',
+        newHabitLevels: 'Nombre de niveaux (2-5) :',
+        chooseIcon: 'Choisir une icône pixel :',
+        addHabitBtn: '+ Ajouter l’habitude',
+        recapTitle: 'BILAN ANNUEL 2027',
+        rerollBtn: '🎲 Aléatoire',
+        statActiveDays: 'Jours Actifs',
+        statAvgScore: 'Score Annuel',
+        statBestMonth: 'Meilleur Mois',
+        breakdownTitle: 'Résumé de toutes les habitudes (Janv - Déc 2027) :',
+        ranks: ['GRAINE', 'POUSSE', 'CROISSANCE', 'FLORAISON', 'MAÎTRE'],
+        quotesGood: [
+          'Incroyable Ikky !! Ton année 2027 est super productive, offre-toi du chocolat ! ✨',
+          'Quelle régularité ! Tu as choisi ta propre voie et tu as brillé toute l’année ! 🍀',
+          'Bravo ! Ton jardin pixel 2027 est en pleine floraison ! 🏆'
+        ],
+        quotesMid: [
+          'Joli progrès ! Continue doucement et n’oublie pas ton verre d’eau fraîche~ 💧',
+          'Doux progrès comme un bonbon ! Encore un petit effort vers le rang Maître ! 🌟',
+          'Tu gères bien ! Mets un cardigan confortable quand il pleut et continue à ton rythme ! 🍃'
+        ],
+        quotesLow: [
+          'C’est juste l’échauffement, non ? Clique sur une date aujourd’hui pour commencer ! 🌱',
+          'Allez, on ne laisse pas le cercle tout vide~ Commence par une petite habitude ! 💪',
+          'Plein de cases attendent tes jolies couleurs—tu vas y arriver ! ✨'
+        ]
+      }
+    };
+
+    // Custom 16x16 Pixel Art SVGs (7 Built-in + 5 Extra Icons for Custom Habits)
+    const PIXEL_ICONS = {
+      // 1. Cold glass of water with ice cubes & condensation
+      water: `
+        <svg class="pixel-art w-full h-full" viewBox="0 0 16 16" aria-label="Cold Glass of Water">
+          <rect x="10" y="1" width="2" height="2" fill="#EA7DA4"/>
+          <rect x="9" y="3" width="2" height="2" fill="#EA7DA4"/>
+          <rect x="3" y="4" width="10" height="1" fill="#273821"/>
+          <rect x="3" y="5" width="1" height="9" fill="#273821"/>
+          <rect x="12" y="5" width="1" height="9" fill="#273821"/>
+          <rect x="4" y="14" width="8" height="1" fill="#273821"/>
+          <rect x="4" y="6" width="8" height="8" fill="#5498B9"/>
+          <rect x="4" y="6" width="8" height="2" fill="#A0DBF1"/>
+          <rect x="4" y="11" width="8" height="3" fill="#3678AA"/>
+          <rect x="5" y="6" width="3" height="3" fill="#FEFEFE"/>
+          <rect x="6" y="7" width="1" height="1" fill="#A0DBF1"/>
+          <rect x="8" y="8" width="3" height="3" fill="#FEFEFE"/>
+          <rect x="2" y="8" width="1" height="2" fill="#77B9D4"/>
+          <rect x="13" y="10" width="1" height="2" fill="#77B9D4"/>
+        </svg>
+      `,
+      // 2. Aesthetic Dark Green Sajadah (Prayer Mat)
+      sholat: `
+        <svg class="pixel-art w-full h-full" viewBox="0 0 16 16" aria-label="Sajadah Hijau Estetik">
+          <rect x="4" y="1" width="1" height="1" fill="#EBEFA5"/>
+          <rect x="6" y="1" width="1" height="1" fill="#EBEFA5"/>
+          <rect x="9" y="1" width="1" height="1" fill="#EBEFA5"/>
+          <rect x="11" y="1" width="1" height="1" fill="#EBEFA5"/>
+          <rect x="3" y="2" width="10" height="12" fill="#273821"/>
+          <rect x="4" y="3" width="8" height="10" fill="#426932"/>
+          <rect x="5" y="4" width="6" height="8" fill="#578135"/>
+          <rect x="7" y="5" width="2" height="1" fill="#EBEFA5"/>
+          <rect x="6" y="6" width="4" height="1" fill="#C6D96E"/>
+          <rect x="6" y="7" width="1" height="4" fill="#C6D96E"/>
+          <rect x="9" y="7" width="1" height="4" fill="#C6D96E"/>
+          <rect x="7" y="8" width="2" height="2" fill="#8BB060"/>
+          <rect x="4" y="14" width="1" height="1" fill="#EBEFA5"/>
+          <rect x="6" y="14" width="1" height="1" fill="#EBEFA5"/>
+          <rect x="9" y="14" width="1" height="1" fill="#EBEFA5"/>
+          <rect x="11" y="14" width="1" height="1" fill="#EBEFA5"/>
+        </svg>
+      `,
+      // 3. Cute Pink Pixel Skincare Bottle
+      skincare: `
+        <svg class="pixel-art w-full h-full" viewBox="0 0 16 16" aria-label="Skincare Bottle">
+          <rect x="6" y="2" width="4" height="1" fill="#273821"/>
+          <rect x="7" y="3" width="2" height="2" fill="#EA7DA4"/>
+          <rect x="6" y="4" width="4" height="2" fill="#273821"/>
+          <rect x="4" y="6" width="8" height="8" fill="#273821"/>
+          <rect x="5" y="7" width="6" height="6" fill="#F6BCD2"/>
+          <rect x="5" y="10" width="6" height="3" fill="#F29FBB"/>
+          <rect x="6" y="8" width="4" height="3" fill="#FFF0F5"/>
+          <rect x="7" y="9" width="2" height="1" fill="#EA7DA4"/>
+          <rect x="2" y="4" width="1" height="3" fill="#EA7DA4"/>
+          <rect x="1" y="5" width="3" height="1" fill="#EA7DA4"/>
+          <rect x="13" y="8" width="1" height="3" fill="#F29FBB"/>
+          <rect x="12" y="9" width="3" height="1" fill="#F29FBB"/>
+        </svg>
+      `,
+      // 4. Cozy Crescent Moon & Stars
+      sleep: `
+        <svg class="pixel-art w-full h-full" viewBox="0 0 16 16" aria-label="Moon and Stars">
+          <rect x="5" y="2" width="4" height="1" fill="#273821"/>
+          <rect x="4" y="3" width="3" height="1" fill="#F3CCDE"/>
+          <rect x="3" y="4" width="3" height="2" fill="#D6A8C4"/>
+          <rect x="3" y="6" width="2" height="4" fill="#BA88AE"/>
+          <rect x="3" y="10" width="3" height="2" fill="#D6A8C4"/>
+          <rect x="4" y="12" width="4" height="1" fill="#F3CCDE"/>
+          <rect x="6" y="13" width="4" height="1" fill="#9E6899"/>
+          <rect x="2" y="5" width="1" height="6" fill="#273821"/>
+          <rect x="5" y="14" width="5" height="1" fill="#273821"/>
+          <rect x="11" y="3" width="1" height="3" fill="#F3CCDE"/>
+          <rect x="10" y="4" width="3" height="1" fill="#F3CCDE"/>
+          <rect x="12" y="8" width="1" height="3" fill="#D6A8C4"/>
+          <rect x="11" y="9" width="3" height="1" fill="#D6A8C4"/>
+          <rect x="8" y="7" width="1" height="1" fill="#FECC39"/>
+        </svg>
+      `,
+      // 5. Cute Wrapped Candy
+      sweets: `
+        <svg class="pixel-art w-full h-full" viewBox="0 0 16 16" aria-label="Wrapped Candy">
+          <rect x="2" y="4" width="2" height="2" fill="#FEAE57"/>
+          <rect x="1" y="6" width="2" height="4" fill="#FECC39"/>
+          <rect x="2" y="10" width="2" height="2" fill="#FEAE57"/>
+          <rect x="3" y="7" width="2" height="2" fill="#273821"/>
+          <rect x="12" y="4" width="2" height="2" fill="#FEAE57"/>
+          <rect x="13" y="6" width="2" height="4" fill="#FECC39"/>
+          <rect x="12" y="10" width="2" height="2" fill="#FEAE57"/>
+          <rect x="11" y="7" width="2" height="2" fill="#273821"/>
+          <rect x="5" y="4" width="6" height="1" fill="#273821"/>
+          <rect x="5" y="11" width="6" height="1" fill="#273821"/>
+          <rect x="4" y="5" width="8" height="6" fill="#FECC39"/>
+          <rect x="6" y="5" width="2" height="6" fill="#FDF2D2"/>
+          <rect x="9" y="5" width="2" height="6" fill="#FEAE57"/>
+          <rect x="5" y="6" width="1" height="2" fill="#FEFEFE"/>
+        </svg>
+      `,
+      // 6. Retro Game Console (Ngegame)
+      gaming: `
+        <svg class="pixel-art w-full h-full" viewBox="0 0 16 16" aria-label="Game Console">
+          <rect x="3" y="1" width="10" height="14" fill="#273821"/>
+          <rect x="4" y="2" width="8" height="12" fill="#F8C16F"/>
+          <!-- Screen -->
+          <rect x="5" y="3" width="6" height="5" fill="#273821"/>
+          <rect x="6" y="4" width="4" height="3" fill="#88D4C8"/>
+          <rect x="7" y="5" width="1" height="1" fill="#E15B42"/>
+          <!-- D-Pad -->
+          <rect x="5" y="10" width="3" height="1" fill="#273821"/>
+          <rect x="6" y="9" width="1" height="3" fill="#273821"/>
+          <!-- A/B Buttons -->
+          <rect x="10" y="9" width="1" height="1" fill="#E15B42"/>
+          <rect x="9" y="11" width="1" height="1" fill="#E15B42"/>
+        </svg>
+      `,
+      // 7. Smartphone (Batas Main HP)
+      phone: `
+        <svg class="pixel-art w-full h-full" viewBox="0 0 16 16" aria-label="Smartphone">
+          <rect x="4" y="1" width="8" height="14" fill="#273821"/>
+          <rect x="5" y="2" width="6" height="12" fill="#CAABD5"/>
+          <!-- Screen -->
+          <rect x="5" y="3" width="6" height="9" fill="#85E1CC"/>
+          <rect x="6" y="4" width="4" height="2" fill="#CDE8A5"/>
+          <rect x="6" y="7" width="2" height="2" fill="#FBDD94"/>
+          <rect x="9" y="7" width="1" height="2" fill="#F58A78"/>
+          <!-- Home dot -->
+          <rect x="7" y="13" width="2" height="1" fill="#273821"/>
+        </svg>
+      `,
+      // Extra Icons for Custom Habits
+      star: `
+        <svg class="pixel-art w-full h-full" viewBox="0 0 16 16">
+          <rect x="7" y="2" width="2" height="12" fill="#FECC39"/>
+          <rect x="2" y="7" width="12" height="2" fill="#FECC39"/>
+          <rect x="4" y="4" width="8" height="8" fill="#FEE191"/>
+          <rect x="6" y="6" width="4" height="4" fill="#FEFEFE"/>
+        </svg>
+      `,
+      book: `
+        <svg class="pixel-art w-full h-full" viewBox="0 0 16 16">
+          <rect x="2" y="3" width="12" height="10" fill="#273821"/>
+          <rect x="3" y="4" width="4" height="8" fill="#FCFDF9"/>
+          <rect x="9" y="4" width="4" height="8" fill="#FCFDF9"/>
+          <rect x="7" y="4" width="2" height="8" fill="#8BB060"/>
+          <rect x="4" y="6" width="2" height="1" fill="#4A6341"/>
+          <rect x="10" y="6" width="2" height="1" fill="#4A6341"/>
+        </svg>
+      `,
+      coffee: `
+        <svg class="pixel-art w-full h-full" viewBox="0 0 16 16">
+          <rect x="5" y="2" width="1" height="2" fill="#8DA582"/>
+          <rect x="8" y="2" width="1" height="2" fill="#8DA582"/>
+          <rect x="3" y="5" width="8" height="8" fill="#273821"/>
+          <rect x="4" y="6" width="6" height="6" fill="#8C583A"/>
+          <rect x="11" y="7" width="2" height="4" fill="#273821"/>
+          <rect x="4" y="6" width="6" height="1" fill="#D6A888"/>
+        </svg>
+      `,
+      heart: `
+        <svg class="pixel-art w-full h-full" viewBox="0 0 16 16">
+          <rect x="3" y="4" width="4" height="2" fill="#EA7DA4"/>
+          <rect x="9" y="4" width="4" height="2" fill="#EA7DA4"/>
+          <rect x="2" y="6" width="12" height="3" fill="#EA7DA4"/>
+          <rect x="4" y="9" width="8" height="2" fill="#F29FBB"/>
+          <rect x="6" y="11" width="4" height="2" fill="#F29FBB"/>
+          <rect x="7" y="13" width="2" height="1" fill="#273821"/>
+          <rect x="4" y="5" width="1" height="1" fill="#FFF0F5"/>
+        </svg>
+      `,
+      leaf: `
+        <svg class="pixel-art w-full h-full" viewBox="0 0 16 16">
+          <rect x="6" y="3" width="6" height="6" fill="#578135"/>
+          <rect x="4" y="5" width="6" height="6" fill="#8BB060"/>
+          <rect x="7" y="6" width="3" height="2" fill="#C6D96E"/>
+          <rect x="3" y="11" width="2" height="2" fill="#426932"/>
+          <rect x="2" y="13" width="2" height="1" fill="#273821"/>
+        </svg>
+      `
+    };
+
+    // 7 Default Habits with Corrected Color Ordering & Ikky's Exact Hex Codes
+    const DEFAULT_HABITS = {
+      water: {
+        id: 'water',
+        icon: 'water',
+        isBuiltIn: true,
+        name: 'Drink Water',
+        ruleHint: 'Paling gelap = paling bagus (8+ gelas)',
+        extraPresets: ['#FEFEFE', '#A0DBF1', '#77B9D4', '#5498B9', '#3678AA'],
+        levels: [
+          { level: 1, color: '#FEFEFE', label: '1-2 Gelas', desc: 'Baru sedikit minum' },
+          { level: 2, color: '#A0DBF1', label: '3-4 Gelas', desc: 'Mulai terhidrasi' },
+          { level: 3, color: '#77B9D4', label: '5-6 Gelas', desc: 'Lumayan cukup' },
+          { level: 4, color: '#5498B9', label: '7 Gelas', desc: 'Hampir penuh!' },
+          { level: 5, color: '#3678AA', label: '8+ Gelas', desc: 'Gelap & segar maksimal!' }
+        ]
+      },
+      sholat: {
+        id: 'sholat',
+        icon: 'sholat',
+        isBuiltIn: true,
+        name: 'Sholat Sunnah',
+        ruleHint: '3 Level • Gelap = Tahajjud & Dhuha lengkap',
+        extraPresets: ['#EBEFA5', '#C6D96E', '#8BB060', '#578135', '#426932'],
+        levels: [
+          { level: 1, color: '#EBEFA5', label: 'Belum / Lewat', desc: 'Terang: niat lagi besok ya' },
+          { level: 2, color: '#578135', label: 'Tahajjud / Dhuha', desc: 'Salah satu sunnah terjaga' },
+          { level: 3, color: '#426932', label: 'Lengkap Keduanya', desc: 'Hijau tua: Tahajjud & Dhuha!' }
+        ]
+      },
+      skincare: {
+        id: 'skincare',
+        icon: 'skincare',
+        isBuiltIn: true,
+        name: 'Skincare',
+        ruleHint: 'Paling gelap = routine terlengkap',
+        extraPresets: ['#FFF0F5', '#FBDCEB', '#F6BCD2', '#F29FBB', '#EA7DA4'],
+        levels: [
+          { level: 1, color: '#FFF0F5', label: 'Skip / Cuci Muka', desc: 'Baru basic cleanse' },
+          { level: 2, color: '#FBDCEB', label: 'Basic AM/PM', desc: 'Moisturizer + sunscreen' },
+          { level: 3, color: '#F6BCD2', label: 'AM + PM', desc: 'Pagi & malam terjaga' },
+          { level: 4, color: '#F29FBB', label: 'Full Step', desc: 'Toner, serum, lengkap' },
+          { level: 5, color: '#EA7DA4', label: 'Glowing Max', desc: 'Pink pekat: full routine!' }
+        ]
+      },
+      sleep: {
+        id: 'sleep',
+        icon: 'sleep',
+        isBuiltIn: true,
+        name: 'Sleep Before',
+        ruleHint: '9 PM - 1 AM • Paling terang = paling awal',
+        extraPresets: ['#5B3765', '#9E6899', '#BA88AE', '#D6A8C4', '#F3CCDE'],
+        levels: [
+          { level: 1, color: '#5B3765', label: 'Before 1 AM', desc: 'Gelap: begadang (< 01.00)' },
+          { level: 2, color: '#9E6899', label: 'Before 12 AM', desc: 'Sebelum tengah malam' },
+          { level: 3, color: '#BA88AE', label: 'Before 11 PM', desc: 'Cukup baik (< 23.00)' },
+          { level: 4, color: '#D6A8C4', label: 'Before 10 PM', desc: 'Tidur nyenyak (< 22.00)' },
+          { level: 5, color: '#F3CCDE', label: 'Before 9 PM', desc: 'Terang: super awal & sehat!' }
+        ]
+      },
+      sweets: {
+        id: 'sweets',
+        icon: 'sweets',
+        isBuiltIn: true,
+        name: 'Eat Sweets',
+        ruleHint: 'Pucat = kurang • Kuning = normal • Ijo = over',
+        extraPresets: ['#FDF2D2', '#FEE191', '#FECC39', '#FEAE57', '#A3AF4B'],
+        levels: [
+          { level: 1, color: '#FDF2D2', label: 'Kurang Gula', desc: 'Pucat: hampir tanpa manis' },
+          { level: 2, color: '#FEE191', label: 'Sedikit Manis', desc: 'Camilan manis ringan' },
+          { level: 3, color: '#FECC39', label: 'Normal / Pas', desc: 'Kuning: kadar gula pas!' },
+          { level: 4, color: '#FEAE57', label: 'Agak Banyak', desc: 'Mulai kebanyakan manis' },
+          { level: 5, color: '#A3AF4B', label: 'Berlebihan!', desc: 'Ijo: sugar overload, rem dulu!' }
+        ]
+      },
+      gaming: {
+        id: 'gaming',
+        icon: 'gaming',
+        isBuiltIn: true,
+        gamingMode: 'duration', // 'duration' or 'title'
+        name: 'Ngegame',
+        ruleHint: 'Atur mode durasi / nama game di Setelan',
+        extraPresets: ['#88D4C8', '#ABC760', '#F8C16F', '#FC8358', '#E15B42'],
+        levels: [
+          { level: 1, color: '#E15B42', label: '> 4 Jam (Marathon)', desc: 'Main terlalu lama' },
+          { level: 2, color: '#FC8358', label: '3 - 4 Jam', desc: 'Lumayan lama main' },
+          { level: 3, color: '#F8C16F', label: '2 Jam (Santai)', desc: 'Cukup buat hiburan' },
+          { level: 4, color: '#ABC760', label: '1 Jam (Daily)', desc: 'Daily quest selesai!' },
+          { level: 5, color: '#88D4C8', label: '< 1 Jam / Off', desc: 'Seimbang & terkontrol!' }
+        ]
+      },
+      phone: {
+        id: 'phone',
+        icon: 'phone',
+        isBuiltIn: true,
+        name: 'Batas Main HP',
+        ruleHint: 'Mint = disiplin waktu • Ungu = kebablasan',
+        extraPresets: ['#85E1CC', '#CDE8A5', '#FBDD94', '#F58A78', '#CAABD5'],
+        levels: [
+          { level: 1, color: '#CAABD5', label: '> 7 Jam (Over)', desc: 'Kebablasan scroll HP' },
+          { level: 2, color: '#F58A78', label: '5 - 7 Jam', desc: 'Agak kebanyakan layar' },
+          { level: 3, color: '#FBDD94', label: '3 - 5 Jam', desc: 'Batas wajar harian' },
+          { level: 4, color: '#CDE8A5', label: '2 - 3 Jam', desc: 'Disiplin & fokus!' },
+          { level: 5, color: '#85E1CC', label: '< 2 Jam (Hebat)', desc: 'Bebas distraksi HP!' }
+        ]
+      }
+    };
+
+    const GAMING_PRESET_MODES = {
+      duration: [
+        { level: 1, color: '#E15B42', label: '> 4 Jam (Marathon)', desc: 'Main terlalu lama' },
+        { level: 2, color: '#FC8358', label: '3 - 4 Jam', desc: 'Lumayan lama main' },
+        { level: 3, color: '#F8C16F', label: '2 Jam (Santai)', desc: 'Cukup buat hiburan' },
+        { level: 4, color: '#ABC760', label: '1 Jam (Daily)', desc: 'Daily quest selesai!' },
+        { level: 5, color: '#88D4C8', label: '< 1 Jam / Off', desc: 'Seimbang & terkontrol!' }
+      ],
+      title: [
+        { level: 1, color: '#E15B42', label: 'Free Fire', desc: 'Push rank seru!' },
+        { level: 2, color: '#FC8358', label: 'Genshin Impact', desc: 'Daily commission & resin' },
+        { level: 3, color: '#F8C16F', label: 'Minecraft', desc: 'Building cozy world' },
+        { level: 4, color: '#ABC760', label: 'Co-op / Santai', desc: 'Main bareng teman' },
+        { level: 5, color: '#88D4C8', label: 'Istirahat Game', desc: 'Fokus belajar & istirahat' }
+      ]
+    };
+
+    const STORAGE_KEY = 'ikky_pixel_habit_tracker_2027_v2';
+
+    // Application State
+    let state = {
+      lang: 'id',
+      customTitle: "IKKY'S HABIT 2027",
+      soundEnabled: true,
+      activeHabitId: 'water',
+      activeMonth: 0, // 0 = Jan 2027
+      selectedDay: 1,
+      activeBrushLevel: 5,
+      newCustomIcon: 'star',
+      habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
+      logs: {}
+    };
+
+    // Lightweight 8-Bit Chiptune Web Audio Synthesizer (No external audio files needed)
+    let audioCtx = null;
+    function play8BitTone(type = 'tap') {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'max') {
+          // Cute 3-note arpeggio chime for highest level
+          osc.frequency.setValueAtTime(523.25, now);       // C5
+          osc.frequency.setValueAtTime(659.25, now + 0.06); // E5
+          osc.frequency.setValueAtTime(783.99, now + 0.12); // G5
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } else if (type === 'erase') {
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.setValueAtTime(220, now + 0.05);
+          gain.gain.setValueAtTime(0.045, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        } else if (type === 'pop') {
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(587.33, now + 0.05);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else {
+          // Crisp single pixel blip
+          osc.frequency.setValueAtTime(493.88, now);
+          gain.gain.setValueAtTime(0.045, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+      } catch (e) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    // Trigger cute pixel sparkle particles inside center hub
+    function triggerCenterSparkles(colorHex = '#FECC39') {
+      const hub = document.getElementById('centerHub');
+      const iconEl = document.getElementById('habitPixelIcon');
+      if (!hub || !iconEl) return;
+
+      iconEl.classList.remove('animate-pixel-pop');
+      void iconEl.offsetWidth; // trigger reflow
+      iconEl.classList.add('animate-pixel-pop');
+
+      const offsets = [
+        { tx: '-26px', ty: '-24px' },
+        { tx: '26px', ty: '-22px' },
+        { tx: '-28px', ty: '18px' },
+        { tx: '28px', ty: '20px' },
+        { tx: '0px', ty: '-32px' }
+      ];
+
+      offsets.forEach((off) => {
+        const sp = document.createElement('span');
+        sp.className = 'sparkle-particle font-pixel-title text-[10px]';
+        sp.textContent = '✦';
+        sp.style.color = colorHex === '#FEFEFE' || colorHex === '#FFF0F5' ? '#4A6341' : colorHex;
+        sp.style.left = '50%';
+        sp.style.top = '42%';
+        sp.style.setProperty('--tx', off.tx);
+        sp.style.setProperty('--ty', off.ty);
+        hub.appendChild(sp);
+        setTimeout(() => sp.remove(), 680);
+      });
+    }
+
+    function t(key) {
+      return I18N[state.lang]?.[key] || I18N.id[key] || key;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.lang && I18N[parsed.lang]) state.lang = parsed.lang;
+          if (typeof parsed.customTitle === 'string' && parsed.customTitle.trim()) {
+            state.customTitle = parsed.customTitle.trim();
+          }
+          if (typeof parsed.soundEnabled === 'boolean') state.soundEnabled = parsed.soundEnabled;
+          if (typeof parsed.activeMonth === 'number' && parsed.activeMonth >= 0 && parsed.activeMonth <= 11) {
+            state.activeMonth = parsed.activeMonth;
+          }
+          if (parsed.habits && typeof parsed.habits === 'object') {
+            state.habits = parsed.habits;
+          }
+          if (parsed.activeHabitId && state.habits[parsed.activeHabitId]) {
+            state.activeHabitId = parsed.activeHabitId;
+          }
+          if (parsed.logs && typeof parsed.logs === 'object') {
+            state.logs = parsed.logs;
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load saved state:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          lang: state.lang,
+          customTitle: state.customTitle,
+          soundEnabled: state.soundEnabled,
+          activeHabitId: state.activeHabitId,
+          activeMonth: state.activeMonth,
+          habits: state.habits,
+          logs: state.logs
+        }));
+      } catch (err) {
+        console.warn('Could not save state:', err);
+      }
+    }
+
+    function getActiveHabit() {
+      if (!state.habits[state.activeHabitId]) {
+        state.activeHabitId = Object.keys(state.habits)[0] || 'water';
+      }
+      return state.habits[state.activeHabitId];
+    }
+
+    function getDayLevel(habitId, monthIdx, day) {
+      return state.logs?.[habitId]?.[monthIdx]?.[day] || 0;
+    }
+
+    function setDayLevel(habitId, monthIdx, day, level) {
+      if (!state.logs[habitId]) state.logs[habitId] = {};
+      if (!state.logs[habitId][monthIdx]) state.logs[habitId][monthIdx] = {};
+      if (level <= 0) {
+        delete state.logs[habitId][monthIdx][day];
+      } else {
+        state.logs[habitId][monthIdx][day] = level;
+      }
+      saveState();
+    }
+
+    function get2027DayName(monthIdx, day) {
+      const dateObj = new Date(2027, monthIdx, day);
+      const list = DAY_NAMES[state.lang] || DAY_NAMES.id;
+      return list[dateObj.getDay()];
+    }
+
+    function getContrastInk(hex) {
+      const clean = (hex || '').replace('#', '');
+      if (clean.length !== 6) return '#273821';
+      const r = parseInt(clean.substring(0, 2), 16);
+      const g = parseInt(clean.substring(2, 4), 16);
+      const b = parseInt(clean.substring(4, 6), 16);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return luminance < 0.46 ? '#FCFDF9' : '#273821';
+    }
+
+    // Apply current language strings to static UI elements
+    function applyLanguageUI() {
+      document.getElementById('mainWidgetTitle').textContent = state.customTitle;
+      document.getElementById('subHeaderTagline').textContent = t('tagline');
+      document.getElementById('recapBtnLabel').textContent = t('recapBtn');
+      document.getElementById('settingsBtnLabel').textContent = t('settingsBtn');
+      document.getElementById('chooseHabitLabel').textContent = t('chooseHabit');
+      document.getElementById('chooseMonthLabel').textContent = t('chooseMonth');
+      document.getElementById('legendTitle').textContent = t('legendTitle');
+      document.getElementById('modeWordLabel').textContent = t('modeWord');
+      document.getElementById('autoSaveLabel').textContent = t('autoSave');
+
+      // Settings Modal Labels
+      document.getElementById('settingsModalTitle').textContent = t('settingsTitle');
+      document.getElementById('langSectionLabel').textContent = t('langLabel');
+      document.getElementById('widgetTitleEditLabel').textContent = t('titleEditLabel');
+      document.getElementById('editActiveHabitHeader').textContent = t('editActiveHeader');
+      document.getElementById('deleteCustomHabitBtn').textContent = t('deleteHabit');
+      document.getElementById('resetHabitDefaultBtn').textContent = t('resetHabit');
+      document.getElementById('activeHabitNameLabel').textContent = t('habitName');
+      document.getElementById('levelCountLabel').textContent = t('levelCount');
+      document.getElementById('gamingModeTitle').textContent = t('gamingModeTitle');
+      document.getElementById('gameModeDurationBtn').textContent = t('gameDuration');
+      document.getElementById('gameModeTitleBtn').textContent = t('gamePlayed');
+      document.getElementById('createHabitHeader').textContent = t('createHabitHeader');
+      document.getElementById('newHabitNameLabel').textContent = t('newHabitName');
+      document.getElementById('newHabitNameInput').placeholder = t('newHabitPlaceholder');
+      document.getElementById('newHabitLevelsLabel').textContent = t('newHabitLevels');
+      document.getElementById('chooseIconLabel').textContent = t('chooseIcon');
+      document.getElementById('createCustomHabitBtn').textContent = t('addHabitBtn');
+
+      // Recap Modal Labels
+      document.getElementById('recapModalTitle').textContent = t('recapTitle');
+      document.getElementById('rerollQuoteBtn').textContent = t('rerollBtn');
+      document.getElementById('statActiveDaysLabel').textContent = t('statActiveDays');
+      document.getElementById('statAvgScoreLabel').textContent = t('statAvgScore');
+      document.getElementById('statBestMonthLabel').textContent = t('statBestMonth');
+      document.getElementById('habitBreakdownTitle').textContent = t('breakdownTitle');
+
+      // Highlight active language button
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        if (btn.dataset.lang === state.lang) {
+          btn.classList.add('pixel-btn-active');
+        } else {
+          btn.classList.remove('pixel-btn-active');
+        }
+      });
+
+      // Sound icon state
+      document.getElementById('soundOnIcon').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('soundOffIcon').classList.toggle('hidden', state.soundEnabled);
+    }
+
+    function initSelectors() {
+      const habitSelect = document.getElementById('habitSelect');
+      habitSelect.innerHTML = '';
+      Object.values(state.habits).forEach((h) => {
+        const opt = document.createElement('option');
+        opt.value = h.id;
+        opt.textContent = h.name;
+        habitSelect.appendChild(opt);
+      });
+      habitSelect.value = state.activeHabitId;
+
+      const monthSelect = document.getElementById('monthSelect');
+      monthSelect.innerHTML = '';
+      MONTHS_2027.forEach((m) => {
+        const opt = document.createElement('option');
+        opt.value = m.index;
+        const mName = m.names[state.lang] || m.names.id;
+        const dShort = t('daysShort');
+        opt.textContent = `${mName} 2027 (${m.days}${dShort})`;
+        monthSelect.appendChild(opt);
+      });
+      monthSelect.value = state.activeMonth;
+    }
+
+    // Render Bottom Swatch Palette & Keterangan
+    function renderSwatches() {
+      const habit = getActiveHabit();
+      const container = document.getElementById('swatchesContainer');
+      container.innerHTML = '';
+
+      document.getElementById('levelRuleHint').textContent = habit.ruleHint || '';
+
+      if (state.activeBrushLevel > habit.levels.length) {
+        state.activeBrushLevel = habit.levels.length;
+      }
+
+      habit.levels.forEach((lvl) => {
+        const isActive = state.activeBrushLevel === lvl.level;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `swatch-btn rounded-lg p-2 text-left flex items-center gap-2 bg-[#FCFDF9] ${isActive ? 'active-brush' : ''}`;
+
+        btn.innerHTML = `
+          <span class="w-6 h-6 shrink-0 rounded border-2 border-[#273821] shadow-[1px_1px_0px_#273821]" style="background-color: ${lvl.color};"></span>
+          <div class="min-w-0 leading-tight">
+            <div class="text-[10px] font-bold text-[#273821] truncate">Lv.${lvl.level} • ${lvl.label}</div>
+            <div class="font-pixel-note text-sm text-[#4A6341] truncate">${lvl.desc || ''}</div>
+          </div>
+        `;
+
+        btn.addEventListener('click', () => {
+          state.activeBrushLevel = lvl.level;
+          play8BitTone('tap');
+          renderSwatches();
+          updateBrushModeLabel();
+        });
+
+        container.appendChild(btn);
+      });
+
+      // Add Eraser Swatch
+      const isEraser = state.activeBrushLevel === 0;
+      const eraserBtn = document.createElement('button');
+      eraserBtn.type = 'button';
+      eraserBtn.className = `swatch-btn rounded-lg p-2 text-left flex items-center gap-2 bg-[#E6EDE0] ${isEraser ? 'active-brush' : ''}`;
+      eraserBtn.innerHTML = `
+        <span class="w-6 h-6 shrink-0 rounded border-2 border-[#273821] bg-[#FCFDF9] flex items-center justify-center text-xs font-bold text-[#273821]">×</span>
+        <div class="min-w-0 leading-tight">
+          <div class="text-[10px] font-bold text-[#273821] truncate">${t('eraserTitle')}</div>
+          <div class="font-pixel-note text-sm text-[#4A6341] truncate">${t('eraserDesc')}</div>
+        </div>
+      `;
+      eraserBtn.addEventListener('click', () => {
+        state.activeBrushLevel = 0;
+        play8BitTone('erase');
+        renderSwatches();
+        updateBrushModeLabel();
+      });
+      container.appendChild(eraserBtn);
+
+      updateBrushModeLabel();
+    }
+
+    function updateBrushModeLabel() {
+      const habit = getActiveHabit();
+      const labelEl = document.getElementById('brushModeLabel');
+      if (state.activeBrushLevel === 0) {
+        labelEl.textContent = t('eraserMode');
+      } else {
+        const lvlObj = habit.levels.find((l) => l.level === state.activeBrushLevel);
+        labelEl.textContent = lvlObj ? `Lv.${lvlObj.level} (${lvlObj.label})` : `Lv.${state.activeBrushLevel}`;
+      }
+    }
+
+    // Calculate Monthly Habit Score Ratio (respects special rules like Eat Sweets where Lv.3 Normal is optimal)
+    function computeDayScoreContribution(habit, levelVal) {
+      if (!levelVal || levelVal <= 0) return 0;
+      const maxLvl = habit.levels.length;
+      if (habit.id === 'sweets' && maxLvl === 5) {
+        // Level 3 (Normal/Pas) = 1.0, Lv 2 or 4 = 0.75, Lv 1 or 5 = 0.45
+        if (levelVal === 3) return 1.0;
+        if (levelVal === 2 || levelVal === 4) return 0.75;
+        return 0.45;
+      }
+      return levelVal / maxLvl;
+    }
+
+    // Render Circular Days Ring, Center Pixel Hub, and Outer Leveled Progress Ring
+    function renderTracker() {
+      const habit = getActiveHabit();
+      const monthObj = MONTHS_2027[state.activeMonth];
+      const totalDays = monthObj.days;
+
+      if (state.selectedDay > totalDays) {
+        state.selectedDay = totalDays;
+      }
+
+      const iconSvg = PIXEL_ICONS[habit.icon] || PIXEL_ICONS[habit.id] || PIXEL_ICONS.star;
+      document.getElementById('habitPixelIcon').innerHTML = iconSvg;
+      document.getElementById('centerHabitLabel').textContent = habit.name.toUpperCase();
+
+      const mShort = monthObj.short[state.lang] || monthObj.short.id;
+      document.getElementById('monthDaysInfo').textContent = `${mShort} 2027 • ${totalDays} ${t('daysUnit')}`;
+
+      const ringLayer = document.getElementById('daysRingLayer');
+      ringLayer.innerHTML = '';
+
+      const radiusPct = 31.94;
+      let loggedCount = 0;
+      let weightedScore = 0;
+
+      for (let day = 1; day <= totalDays; day++) {
+        const angleDeg = ((day - 1) / totalDays) * 360 - 90;
+        const angleRad = (angleDeg * Math.PI) / 180;
+        const xPct = 50 + radiusPct * Math.cos(angleRad);
+        const yPct = 50 + radiusPct * Math.sin(angleRad);
+
+        const loggedLvl = getDayLevel(habit.id, state.activeMonth, day);
+        const lvlObj = habit.levels.find((l) => l.level === loggedLvl);
+
+        if (loggedLvl > 0 && lvlObj) {
+          loggedCount++;
+          weightedScore += computeDayScoreContribution(habit, loggedLvl);
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `day-node pointer-events-auto rounded-md w-[23px] h-[23px] sm:w-[26px] sm:h-[26px] text-[9px] sm:text-[10px] ${
+          state.selectedDay === day ? 'selected-day' : ''
+        }`;
+        btn.style.left = `${xPct}%`;
+        btn.style.top = `${yPct}%`;
+
+        if (lvlObj) {
+          btn.style.backgroundColor = lvlObj.color;
+          btn.style.color = getContrastInk(lvlObj.color);
+        } else {
+          btn.style.backgroundColor = '#FCFDF9';
+          btn.style.color = '#273821';
+        }
+
+        btn.textContent = day;
+        const dayName = get2027DayName(state.activeMonth, day);
+        const mName = monthObj.names[state.lang] || monthObj.names.id;
+        btn.title = `${dayName}, ${day} ${mName} 2027${lvlObj ? ` • Lv.${lvlObj.level}: ${lvlObj.label}` : ` • ${t('unfilled')}`}`;
+
+        btn.addEventListener('mouseenter', () => {
+          updateInspector(day, loggedLvl);
+        });
+
+        btn.addEventListener('click', () => {
+          state.selectedDay = day;
+          const currentLvl = getDayLevel(habit.id, state.activeMonth, day);
+          if (state.activeBrushLevel === 0) {
+            setDayLevel(habit.id, state.activeMonth, day, 0);
+            play8BitTone('erase');
+          } else if (currentLvl === state.activeBrushLevel) {
+            setDayLevel(habit.id, state.activeMonth, day, 0);
+            play8BitTone('erase');
+          } else {
+            setDayLevel(habit.id, state.activeMonth, day, state.activeBrushLevel);
+            const appliedLvlObj = habit.levels.find((l) => l.level === state.activeBrushLevel);
+            if (state.activeBrushLevel === habit.levels.length) {
+              play8BitTone('max');
+              triggerCenterSparkles(appliedLvlObj?.color || '#FECC39');
+            } else {
+              play8BitTone('tap');
+            }
+          }
+          renderTracker();
+        });
+
+        ringLayer.appendChild(btn);
+      }
+
+      // Center Day Status Readout
+      const selLvl = getDayLevel(habit.id, state.activeMonth, state.selectedDay);
+      const selLvlObj = habit.levels.find((l) => l.level === selLvl);
+      const centerStatus = document.getElementById('centerDayStatus');
+      if (selLvlObj) {
+        centerStatus.textContent = `${state.selectedDay}: ${selLvlObj.label}`;
+      } else {
+        centerStatus.textContent = `${state.selectedDay}: ${t('emptyDay')}`;
+      }
+
+      updateInspector(state.selectedDay, selLvl);
+
+      // Update Outer Leveled Progress Ring
+      const completionRatio = totalDays > 0 ? Math.min(1, weightedScore / totalDays) : 0;
+      const pct = Math.round(completionRatio * 100);
+      const circumference = 2 * Math.PI * 156;
+      const offset = circumference * (1 - completionRatio);
+
+      const arc = document.getElementById('outerProgressArc');
+      arc.style.strokeDasharray = `${circumference}`;
+      arc.style.strokeDashoffset = `${offset}`;
+
+      const rankNames = t('ranks');
+      let rankIdx = 0;
+      if (pct >= 85) rankIdx = 4;
+      else if (pct >= 65) rankIdx = 3;
+      else if (pct >= 40) rankIdx = 2;
+      else if (pct >= 15) rankIdx = 1;
+
+      const topColor = habit.levels[habit.levels.length - 1]?.color || '#578135';
+      const midColor = habit.levels[Math.floor(habit.levels.length / 2)]?.color || '#578135';
+      const chosenArcColor =
+        topColor.toUpperCase() === '#FEFEFE' || topColor.toUpperCase() === '#FFF0F5'
+          ? midColor
+          : topColor;
+
+      arc.style.stroke = chosenArcColor;
+      document.getElementById('rankBadge').textContent = `LV.${rankIdx + 1} ${rankNames[rankIdx]}`;
+      document.getElementById('progressSummaryText').textContent = `${loggedCount}/${totalDays} ${t('daysShort')} (${pct}%)`;
+    }
+
+    function updateInspector(day, loggedLvl) {
+      const habit = getActiveHabit();
+      const monthObj = MONTHS_2027[state.activeMonth];
+      const dayName = get2027DayName(state.activeMonth, day);
+      const mShort = monthObj.short[state.lang] || monthObj.short.id;
+      const lvlObj = habit.levels.find((l) => l.level === loggedLvl);
+
+      const dot = document.getElementById('inspectorDot');
+      const text = document.getElementById('inspectorText');
+
+      if (lvlObj) {
+        dot.style.backgroundColor = lvlObj.color;
+        text.textContent = `${dayName}, ${day} ${mShort} 2027 • Lv.${lvlObj.level}: ${lvlObj.label}`;
+      } else {
+        dot.style.backgroundColor = '#FCFDF9';
+        text.textContent = `${dayName}, ${day} ${mShort} 2027 • ${t('unfilled')}`;
+      }
+    }
+
+    // =========================================================
+    // SETTINGS MODAL RENDERING & HABIT / LEVEL BUILDER
+    // =========================================================
+    function renderSettingsModal() {
+      const habit = getActiveHabit();
+      document.getElementById('mainTitleInput').value = state.customTitle;
+      document.getElementById('activeHabitNameInput').value = habit.name;
+      document.getElementById('activeHabitLevelCount').value = String(habit.levels.length);
+
+      // Show Delete button only for user-created custom habits
+      const delBtn = document.getElementById('deleteCustomHabitBtn');
+      delBtn.classList.toggle('hidden', !!habit.isBuiltIn);
+
+      // Show Gaming Mode Toggle only for 'gaming' habit
+      const gamingBox = document.getElementById('gamingModeBox');
+      if (habit.id === 'gaming') {
+        gamingBox.classList.remove('hidden');
+        document.getElementById('gameModeDurationBtn').classList.toggle('pixel-btn-active', habit.gamingMode !== 'title');
+        document.getElementById('gameModeTitleBtn').classList.toggle('pixel-btn-active', habit.gamingMode === 'title');
+      } else {
+        gamingBox.classList.add('hidden');
+      }
+
+      // Preset Dots Row
+      const presetRow = document.getElementById('presetSwatchesRow');
+      const presetDots = document.getElementById('presetDotsContainer');
+      presetDots.innerHTML = '';
+      if (Array.isArray(habit.extraPresets) && habit.extraPresets.length > 0) {
+        presetRow.classList.remove('hidden');
+        habit.extraPresets.forEach((hex) => {
+          const d = document.createElement('span');
+          d.className = 'inline-block w-4 h-4 rounded border-2 border-[#273821]';
+          d.style.backgroundColor = hex;
+          d.title = hex;
+          presetDots.appendChild(d);
+        });
+      } else {
+        presetRow.classList.add('hidden');
+      }
+
+      // Per-Level Color & Label Inputs
+      const list = document.getElementById('levelEditorsList');
+      list.innerHTML = '';
+
+      habit.levels.forEach((lvl, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 bg-[#FCFDF9] border-2 border-[#273821] rounded-lg px-2 py-1.5';
+
+        const badge = document.createElement('span');
+        badge.className = 'text-[10px] font-bold bg-[#273821] text-[#FCFDF9] px-1.5 py-0.5 rounded shrink-0';
+        badge.textContent = `Lv.${lvl.level}`;
+
+        const labelInput = document.createElement('input');
+        labelInput.type = 'text';
+        labelInput.maxLength = 22;
+        labelInput.value = lvl.label;
+        labelInput.className = 'pixel-select rounded px-2 py-1 text-xs flex-1 min-w-0';
+        labelInput.addEventListener('input', (e) => {
+          state.habits[habit.id].levels[idx].label = e.target.value;
+          saveState();
+          renderSwatches();
+          renderTracker();
+        });
+
+        const colorInput = document.createElement('input');
+        colorInput.type = 'color';
+        colorInput.value = lvl.color;
+        colorInput.className = 'w-7 h-7 p-0 border-2 border-[#273821] rounded cursor-pointer shrink-0 bg-transparent';
+        colorInput.addEventListener('input', (e) => {
+          state.habits[habit.id].levels[idx].color = e.target.value.toUpperCase();
+          saveState();
+          renderSwatches();
+          renderTracker();
+        });
+
+        row.appendChild(badge);
+        row.appendChild(labelInput);
+        row.appendChild(colorInput);
+        list.appendChild(row);
+      });
+
+      // Render New Custom Habit Icon Picker Grid
+      const iconGrid = document.getElementById('newHabitIconGrid');
+      iconGrid.innerHTML = '';
+      Object.keys(PIXEL_ICONS).forEach((iconKey) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `pixel-btn rounded-lg p-1.5 flex items-center justify-center ${
+          state.newCustomIcon === iconKey ? 'pixel-btn-active' : ''
+        }`;
+        btn.innerHTML = `<div class="w-6 h-6">${PIXEL_ICONS[iconKey]}</div>`;
+        btn.addEventListener('click', () => {
+          state.newCustomIcon = iconKey;
+          play8BitTone('tap');
+          renderSettingsModal();
+        });
+        iconGrid.appendChild(btn);
+      });
+    }
+
+    // Adjust Level Count (2 to 5) on Active Habit
+    function changeHabitLevelCount(newCount) {
+      const habit = getActiveHabit();
+      const target = Math.max(2, Math.min(5, parseInt(newCount, 10) || 5));
+      const current = habit.levels.length;
+      if (target === current) return;
+
+      const fallbackPalette = ['#EBEFA5', '#C6D96E', '#8BB060', '#578135', '#426932'];
+      if (target < current) {
+        habit.levels = habit.levels.slice(0, target);
+      } else {
+        for (let i = current + 1; i <= target; i++) {
+          habit.levels.push({
+            level: i,
+            color: fallbackPalette[(i - 1) % fallbackPalette.length],
+            label: `Level ${i}`,
+            desc: `Target tingkat ${i}`
+          });
+        }
+      }
+      // Re-index levels cleanly
+      habit.levels.forEach((l, idx) => {
+        l.level = idx + 1;
+      });
+      state.activeBrushLevel = habit.levels.length;
+      saveState();
+      renderSettingsModal();
+      renderSwatches();
+      renderTracker();
+    }
+
+    // =========================================================
+    // ANNUAL RECAP 2027 POP-UP & RANDOMIZED MASCOT REACTIONS
+    // =========================================================
+    function getReactionMascotSVG(tier) {
+      if (tier === 'good') {
+        // Happy Crowned Pixel Sprout Celebrating!
+        return `
+          <svg class="pixel-art w-full h-full" viewBox="0 0 16 16">
+            <rect x="5" y="1" width="1" height="2" fill="#FECC39"/>
+            <rect x="7" y="1" width="2" height="2" fill="#FECC39"/>
+            <rect x="10" y="1" width="1" height="2" fill="#FECC39"/>
+            <rect x="5" y="3" width="6" height="1" fill="#FEAE57"/>
+            <rect x="3" y="5" width="10" height="8" fill="#8BB060"/>
+            <rect x="4" y="4" width="8" height="1" fill="#8BB060"/>
+            <rect x="4" y="13" width="8" height="1" fill="#578135"/>
+            <!-- Happy ^ ^ Eyes -->
+            <rect x="5" y="7" width="1" height="1" fill="#273821"/>
+            <rect x="6" y="6" width="1" height="1" fill="#273821"/>
+            <rect x="9" y="6" width="1" height="1" fill="#273821"/>
+            <rect x="10" y="7" width="1" height="1" fill="#273821"/>
+            <!-- Rosy Cheeks & Big Smile -->
+            <rect x="4" y="9" width="2" height="1" fill="#EA7DA4"/>
+            <rect x="10" y="9" width="2" height="1" fill="#EA7DA4"/>
+            <rect x="7" y="9" width="2" height="2" fill="#273821"/>
+            <!-- Sparkles -->
+            <rect x="1" y="3" width="1" height="3" fill="#FECC39"/>
+            <rect x="0" y="4" width="3" height="1" fill="#FECC39"/>
+            <rect x="14" y="5" width="1" height="3" fill="#FECC39"/>
+            <rect x="13" y="6" width="3" height="1" fill="#FECC39"/>
+          </svg>
+        `;
+      } else if (tier === 'mid') {
+        // Cozy Cheerful Sprout Sipping Tea
+        return `
+          <svg class="pixel-art w-full h-full" viewBox="0 0 16 16">
+            <rect x="7" y="2" width="2" height="2" fill="#578135"/>
+            <rect x="9" y="2" width="2" height="1" fill="#8BB060"/>
+            <rect x="3" y="5" width="10" height="8" fill="#A0DBF1"/>
+            <rect x="4" y="4" width="8" height="1" fill="#A0DBF1"/>
+            <rect x="4" y="13" width="8" height="1" fill="#5498B9"/>
+            <!-- Cute Eyes -->
+            <rect x="5" y="7" width="2" height="2" fill="#273821"/>
+            <rect x="9" y="7" width="2" height="2" fill="#273821"/>
+            <rect x="5" y="7" width="1" height="1" fill="#FEFEFE"/>
+            <rect x="9" y="7" width="1" height="1" fill="#FEFEFE"/>
+            <!-- Cat Smile -->
+            <rect x="7" y="10" width="2" height="1" fill="#273821"/>
+            <rect x="4" y="9" width="1" height="1" fill="#F29FBB"/>
+            <rect x="11" y="9" width="1" height="1" fill="#F29FBB"/>
+          </svg>
+        `;
+      }
+      // Sleepy / Teasing Cozy Blob Encouraging You
+      return `
+        <svg class="pixel-art w-full h-full" viewBox="0 0 16 16">
+          <rect x="3" y="6" width="10" height="7" fill="#D6A8C4"/>
+          <rect x="4" y="5" width="8" height="1" fill="#D6A8C4"/>
+          <rect x="4" y="13" width="8" height="1" fill="#9E6899"/>
+          <!-- Sleepy - - Eyes -->
+          <rect x="5" y="8" width="2" height="1" fill="#273821"/>
+          <rect x="9" y="8" width="2" height="1" fill="#273821"/>
+          <!-- Tiny 'o' mouth -->
+          <rect x="7" y="10" width="2" height="2" fill="#5B3765"/>
+          <!-- Zzz -->
+          <rect x="12" y="2" width="3" height="1" fill="#5B3765"/>
+          <rect x="13" y="3" width="1" height="1" fill="#5B3765"/>
+          <rect x="12" y="4" width="3" height="1" fill="#5B3765"/>
+        </svg>
+      `;
+    }
+
+    function renderAnnualRecap() {
+      const habitList = Object.values(state.habits);
+      const uniqueActiveDaysSet = new Set();
+      const monthScores = new Array(12).fill(0);
+
+      let totalPossibleCells = habitList.length * 365;
+      let totalWeightedPoints = 0;
+
+      const breakdownContainer = document.getElementById('recapHabitsList');
+      breakdownContainer.innerHTML = '';
+
+      habitList.forEach((h) => {
+        let hLoggedDays = 0;
+        let hPoints = 0;
+
+        for (let m = 0; m < 12; m++) {
+          const daysInMonth = MONTHS_2027[m].days;
+          for (let d = 1; d <= daysInMonth; d++) {
+            const lvl = getDayLevel(h.id, m, d);
+            if (lvl > 0) {
+              hLoggedDays++;
+              uniqueActiveDaysSet.add(`${m}-${d}`);
+              const pts = computeDayScoreContribution(h, lvl);
+              hPoints += pts;
+              monthScores[m] += pts;
+            }
+          }
+        }
+
+        totalWeightedPoints += hPoints;
+        const hPct = Math.round((hPoints / 365) * 100);
+        const barColor = h.levels[h.levels.length - 1]?.color || '#578135';
+        const safeBarColor =
+          barColor.toUpperCase() === '#FEFEFE' || barColor.toUpperCase() === '#FFF0F5'
+            ? (h.levels[Math.floor(h.levels.length / 2)]?.color || '#5498B9')
+            : barColor;
+
+        const item = document.createElement('div');
+        item.className = 'bg-[#FCFDF9] border-2 border-[#273821] rounded-lg p-2';
+        item.innerHTML = `
+          <div class="flex items-center justify-between text-[10px] font-bold mb-1">
+            <span class="truncate text-[#273821]">${h.name}</span>
+            <span class="text-[#4A6341] shrink-0">${hLoggedDays}/365 ${t('daysShort')} (${hPct}%)</span>
+          </div>
+          <div class="w-full h-3 bg-[#DCE6D5] border-2 border-[#273821] rounded overflow-hidden">
+            <div class="h-full transition-all duration-300" style="width: ${Math.min(100, hPct)}%; background-color: ${safeBarColor};"></div>
+          </div>
+        `;
+        breakdownContainer.appendChild(item);
+      });
+
+      const activeDaysCount = uniqueActiveDaysSet.size;
+      const yearPct = totalPossibleCells > 0 ? Math.round((totalWeightedPoints / totalPossibleCells) * 100) : 0;
+
+      // Best Month Calculation
+      let bestMonthIdx = -1;
+      let bestMonthVal = 0;
+      monthScores.forEach((sc, idx) => {
+        if (sc > bestMonthVal) {
+          bestMonthVal = sc;
+          bestMonthIdx = idx;
+        }
+      });
+
+      document.getElementById('statActiveDaysVal').textContent = `${activeDaysCount}/365`;
+      document.getElementById('statAvgScoreVal').textContent = `${yearPct}%`;
+      document.getElementById('statBestMonthVal').textContent =
+        bestMonthIdx >= 0 ? (MONTHS_2027[bestMonthIdx].short[state.lang] || MONTHS_2027[bestMonthIdx].short.id) : '-';
+
+      document.getElementById('recapTierBadge').textContent = `${t('statAvgScore').toUpperCase()}: ${yearPct}%`;
+
+      // Pick reaction tier & randomized quote
+      let tier = 'low';
+      let quotePool = t('quotesLow');
+      if (yearPct >= 60) {
+        tier = 'good';
+        quotePool = t('quotesGood');
+      } else if (yearPct >= 20 || activeDaysCount >= 15) {
+        tier = 'mid';
+        quotePool = t('quotesMid');
+      }
+
+      document.getElementById('recapMascotContainer').innerHTML = getReactionMascotSVG(tier);
+      const randomQuote = quotePool[Math.floor(Math.random() * quotePool.length)];
+      document.getElementById('recapRandomQuote').textContent = `"${randomQuote}"`;
+    }
+
+    // =========================================================
+    // EVENT BINDINGS
+    // =========================================================
+    function bindEvents() {
+      const habitSelect = document.getElementById('habitSelect');
+      const monthSelect = document.getElementById('monthSelect');
+
+      habitSelect.addEventListener('change', (e) => {
+        state.activeHabitId = e.target.value;
+        const habit = getActiveHabit();
+        state.activeBrushLevel = habit.id === 'sweets' ? 3 : habit.levels.length;
+        play8BitTone('pop');
+        saveState();
+        renderSwatches();
+        renderTracker();
+      });
+
+      monthSelect.addEventListener('change', (e) => {
+        state.activeMonth = parseInt(e.target.value, 10);
+        play8BitTone('tap');
+        saveState();
+        renderTracker();
+      });
+
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        state.activeMonth = (state.activeMonth + 11) % 12;
+        monthSelect.value = state.activeMonth;
+        play8BitTone('tap');
+        saveState();
+        renderTracker();
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        state.activeMonth = (state.activeMonth + 1) % 12;
+        monthSelect.value = state.activeMonth;
+        play8BitTone('tap');
+        saveState();
+        renderTracker();
+      });
+
+      // Sound Toggle
+      document.getElementById('soundToggleBtn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        applyLanguageUI();
+        if (state.soundEnabled) play8BitTone('max');
+      });
+
+      // Settings Modal Open / Close
+      const settingsModal = document.getElementById('settingsModal');
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        play8BitTone('pop');
+        renderSettingsModal();
+        settingsModal.classList.remove('hidden');
+      });
+      document.getElementById('closeSettingsModalBtn').addEventListener('click', () => {
+        play8BitTone('tap');
+        settingsModal.classList.add('hidden');
+      });
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) settingsModal.classList.add('hidden');
+      });
+
+      // Language Switcher Buttons
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.lang = btn.dataset.lang;
+          play8BitTone('pop');
+          saveState();
+          applyLanguageUI();
+          initSelectors();
+          renderSwatches();
+          renderTracker();
+        });
+      });
+
+      // Save Custom Main Title
+      document.getElementById('saveMainTitleBtn').addEventListener('click', () => {
+        const val = document.getElementById('mainTitleInput').value.trim();
+        if (val) {
+          state.customTitle = val;
+          play8BitTone('max');
+          saveState();
+          applyLanguageUI();
+        }
+      });
+
+      // Active Habit Name Live Edit
+      document.getElementById('activeHabitNameInput').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        if (val) {
+          state.habits[state.activeHabitId].name = val;
+          saveState();
+          initSelectors();
+          renderTracker();
+        }
+      });
+
+      // Active Habit Level Count Change (2-5)
+      document.getElementById('activeHabitLevelCount').addEventListener('change', (e) => {
+        play8BitTone('pop');
+        changeHabitLevelCount(e.target.value);
+      });
+
+      // Gaming Mode Toggle (Duration vs Game Played)
+      document.getElementById('gameModeDurationBtn').addEventListener('click', () => {
+        const h = state.habits.gaming;
+        if (!h) return;
+        h.gamingMode = 'duration';
+        h.levels = JSON.parse(JSON.stringify(GAMING_PRESET_MODES.duration));
+        play8BitTone('pop');
+        saveState();
+        renderSettingsModal();
+        renderSwatches();
+        renderTracker();
+      });
+
+      document.getElementById('gameModeTitleBtn').addEventListener('click', () => {
+        const h = state.habits.gaming;
+        if (!h) return;
+        h.gamingMode = 'title';
+        h.levels = JSON.parse(JSON.stringify(GAMING_PRESET_MODES.title));
+        play8BitTone('pop');
+        saveState();
+        renderSettingsModal();
+        renderSwatches();
+        renderTracker();
+      });
+
+      // Reset Active Habit to Default
+      document.getElementById('resetHabitDefaultBtn').addEventListener('click', () => {
+        const hid = state.activeHabitId;
+        if (DEFAULT_HABITS[hid]) {
+          state.habits[hid] = JSON.parse(JSON.stringify(DEFAULT_HABITS[hid]));
+          state.activeBrushLevel = hid === 'sweets' ? 3 : state.habits[hid].levels.length;
+          play8BitTone('erase');
+          saveState();
+          initSelectors();
+          renderSettingsModal();
+          renderSwatches();
+          renderTracker();
+        }
+      });
+
+      // Delete Custom Habit
+      document.getElementById('deleteCustomHabitBtn').addEventListener('click', () => {
+        const hid = state.activeHabitId;
+        if (state.habits[hid] && !state.habits[hid].isBuiltIn) {
+          delete state.habits[hid];
+          delete state.logs[hid];
+          state.activeHabitId = 'water';
+          state.activeBrushLevel = 5;
+          play8BitTone('erase');
+          saveState();
+          initSelectors();
+          renderSettingsModal();
+          renderSwatches();
+          renderTracker();
+        }
+      });
+
+      // Create New Custom Habit
+      document.getElementById('createCustomHabitBtn').addEventListener('click', () => {
+        const nameInput = document.getElementById('newHabitNameInput');
+        const rawName = nameInput.value.trim();
+        if (!rawName) {
+          nameInput.focus();
+          return;
+        }
+        const lvlCount = parseInt(document.getElementById('newHabitLevelsSelect').value, 10) || 5;
+        const newId = 'custom_' + Date.now();
+        const sagePalette = ['#EBEFA5', '#C6D96E', '#8BB060', '#578135', '#426932'];
+        const levels = [];
+        for (let i = 1; i <= lvlCount; i++) {
+          levels.push({
+            level: i,
+            color: sagePalette[(i - 1) % sagePalette.length],
+            label: `Level ${i}`,
+            desc: `Target tingkat ${i}`
+          });
+        }
+
+        state.habits[newId] = {
+          id: newId,
+          icon: state.newCustomIcon || 'star',
+          isBuiltIn: false,
+          name: rawName,
+          ruleHint: `${lvlCount} Level • Custom Habit`,
+          extraPresets: sagePalette,
+          levels
+        };
+
+        state.activeHabitId = newId;
+        state.activeBrushLevel = lvlCount;
+        nameInput.value = '';
+        play8BitTone('max');
+        saveState();
+        initSelectors();
+        renderSettingsModal();
+        renderSwatches();
+        renderTracker();
+      });
+
+      // Annual Recap 2027 Modal Open / Close / Reroll
+      const recapModal = document.getElementById('recapModal');
+      document.getElementById('openRecapBtn').addEventListener('click', () => {
+        play8BitTone('max');
+        renderAnnualRecap();
+        recapModal.classList.remove('hidden');
+      });
+      document.getElementById('closeRecapModalBtn').addEventListener('click', () => {
+        play8BitTone('tap');
+        recapModal.classList.add('hidden');
+      });
+      recapModal.addEventListener('click', (e) => {
+        if (e.target === recapModal) recapModal.classList.add('hidden');
+      });
+      document.getElementById('rerollQuoteBtn').addEventListener('click', () => {
+        play8BitTone('pop');
+        renderAnnualRecap();
+      });
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      const initialHabit = getActiveHabit();
+      state.activeBrushLevel = initialHabit.id === 'sweets' ? 3 : initialHabit.levels.length;
+      applyLanguageUI();
+      initSelectors();
+      bindEvents();
+      renderSwatches();
+      renderTracker();
+    });
+  </script>
+</body>
+</html>
